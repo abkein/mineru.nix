@@ -38,8 +38,6 @@
                 enableServe = true;
                 enableFlashLinearAttention = true;
                 enableTriton = true;
-                enableTurbomind = true;
-                cudaSupport = true;
               };
               mmengine = callPackage ./mmengine.nix { };
               doclayout-yolo = callPackage ./doclayout-yolo.nix { };

@@ -44,7 +44,9 @@
   torchvision,
   transformers,
   uvicorn,
+  fmt_11,
   xgrammar,
+  yaml-cpp,
 
   # cuda
   autoAddDriverRunpath,
@@ -117,43 +119,14 @@ let
     ];
   };
 
-  fmt = fetchFromGitHub {
-    owner = "fmtlib";
-    repo = "fmt";
-    rev = "11.1.4";
-    hash = "sha256-sUbxlYi/Aupaox3JjWFqXIjcaQa0LFjclQAOleT+FRA=";
-  };
-
-  cutlass = fetchFromGitHub {
-    owner = "NVIDIA";
-    repo = "cutlass";
-    rev = "v3.9.2";
-    hash = "sha256-teziPNA9csYvhkG5t2ht8W8x5+1YGGbHm8VKx4JoxgI=";
-  };
-
-  yaml-cpp = fetchFromGitHub {
-    owner = "jbeder";
-    repo = "yaml-cpp";
-    rev = "65c1c270dbe7eec37b2df2531d7497c4eea79aee";
-    hash = "sha256-NezfC93oUjE/oWRapRG/g91iJoCBSguqiesCoalTulE=";
-  };
-
-  xgrammar-src = fetchFromGitHub {
-    owner = "mlc-ai";
-    repo = "xgrammar";
-    rev = "840967751751d17b60a0db3f7d7f12758cbf15be";
-    hash = "sha256-Xiawf/X49yqRxEsnGvgUladYQnIroOhgeCxBxi/Afl8=";
-    fetchSubmodules = true;
-  };
-
   turbomindCmakeArgs = [
     (lib.cmakeFeature "CUDAToolkit_ROOT" "${cudaToolkit}")
     (lib.cmakeFeature "CUDA_TOOLKIT_ROOT_DIR" "${cudaToolkit}")
     (lib.cmakeFeature "CMAKE_CUDA_COMPILER" "${lib.getExe cudaPackages.cuda_nvcc}")
-    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_FMT" "${fmt}")
-    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_REPO-CUTLASS" "${cutlass}")
-    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_YAML-CPP" "${yaml-cpp}")
-    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_XGRAMMAR" "${xgrammar-src}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_FMT" "${fmt_11.src}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_REPO-CUTLASS" "${cudaPackages.cutlass.src}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_YAML-CPP" "${yaml-cpp.src}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_XGRAMMAR" "${xgrammar.src}")
   ]
   ++ lib.optionals (cudaArchitectures != null && cudaArchitectures != "") [
     (lib.cmakeFeature "CMAKE_CUDA_ARCHITECTURES" cudaArchitectures)
