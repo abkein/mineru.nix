@@ -6,6 +6,7 @@
 
   # build
   setuptools,
+  wheel,
 
   # deps
   numpy,
@@ -13,20 +14,21 @@
 }:
 
 buildPythonPackage (finalAttrs: {
-  pname = "thop";
+  pname = "ultralytics-thop";
   version = "2.0.19";
   pyproject = true;
   disabled = pythonOlder "3.8";
 
   src = fetchFromGitHub {
     owner = "ultralytics";
-    repo = finalAttrs.pname;
+    repo = "thop";
     rev = "v2.0.19";
     sha256 = "sha256-icBfJagsK2DabMC8xgWNT1o3EdDGL+U2UyIf/LfugYc=";
   };
 
   build-system = [
     setuptools
+    wheel
   ];
 
   dependencies = [
@@ -39,7 +41,7 @@ buildPythonPackage (finalAttrs: {
   meta = with lib; {
     description = "Ultralytics THOP package for fast computation of PyTorch model FLOPs and parameters.";
     homepage = "https://ultralytics.com";
-    license = licenses.agpl3;
+    license = licenses.agpl3Only;
     maintainers = with maintainers; [ abkein ];
     platforms = platforms.linux ++ platforms.darwin;
     pythonVersions = [
