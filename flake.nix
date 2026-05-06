@@ -38,8 +38,11 @@
                 enableServe = true;
                 enableFlashLinearAttention = true;
                 enableTriton = true;
+                enableTurbomind = true;
+                cudaSupport = true;
               };
               mmengine = callPackage ./mmengine.nix { };
+              doclayout-yolo = callPackage ./doclayout-yolo.nix { };
               flash-linear-attention = callPackage ./flash-linear-attention.nix {
 
               };
@@ -61,6 +64,9 @@
         pkgs = import nixpkgs {
           inherit system;
           overlays = [ overlay ];
+          config = {
+            allowUnfree = true;
+          };
         };
       in
       {
@@ -96,6 +102,7 @@
           flash-linear-attention = flash-linear-attention;
           tilelang = tilelang;
           vllm = vllm;
+          doclayout-yolo = doclayout-yolo;
           # patchelf-pypi = patchelf-pypi;
         };
 
