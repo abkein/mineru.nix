@@ -30,7 +30,7 @@
   openvino,
   coremltools ? null,
   tensorflow,
-  tensorflowjs,
+  tensorflowjs ? null,
 
   # Explorer
   lancedb,
@@ -38,12 +38,12 @@
   streamlit,
 
   # Logging
-  comet,
+  comet-ml,
   tensorboard,
   dvclive,
 
   # Extra
-  hub-sdk,
+  hub-sdk ? null,
   ipython,
   pycocotools,
 }:
@@ -99,7 +99,7 @@ buildPythonPackage (finalAttrs: {
       streamlit
     ];
     logging = [
-      comet
+      comet-ml
       tensorboard
       dvclive
     ];
@@ -115,7 +115,7 @@ buildPythonPackage (finalAttrs: {
   meta = with lib; {
     description = "DocLayout-YOLO: an efficient and robust document layout analysis method";
     homepage = "https://github.com/opendatalab/DocLayout-YOLO";
-    license = licenses.agpl3;
+    license = licenses.agpl3Only;
     maintainers = with maintainers; [ abkein ];
     mainProgram = "yolo";
     platforms = platforms.linux ++ platforms.darwin;
@@ -125,6 +125,8 @@ buildPythonPackage (finalAttrs: {
       "3.10"
       "3.11"
       "3.12"
+      "3.13"
+      "3.14"
     ];
   };
 })
