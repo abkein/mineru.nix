@@ -2,6 +2,7 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
+  pythonOlder,
 
   # build
   setuptools,
@@ -23,6 +24,7 @@ buildPythonPackage (finalAttrs: {
   pname = "mmengine";
   version = "0.11.0rc2";
   pyproject = true;
+  disabled = pythonOlder "3.7";
 
   src = fetchFromGitHub {
     owner = "open-mmlab";
@@ -61,12 +63,12 @@ buildPythonPackage (finalAttrs: {
 
   pythonImportsCheck = [ "mmengine" ];
 
-  meta = {
+  meta = with lib; {
     description = "Engine of OpenMMLab projects";
     homepage = "https://github.com/open-mmlab/mmengine";
-    license = lib.licenses.asl20;
-    maintainers = with lib.maintainers; [ abkein ];
-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    license = licenses.asl20;
+    maintainers = with maintainers; [ abkein ];
+    platforms = platforms.linux ++ platforms.darwin;
     pythonVersions = [
       "3.7"
       "3.8"
