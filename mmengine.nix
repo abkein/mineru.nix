@@ -11,17 +11,12 @@
   matplotlib,
   numpy,
   pyyaml,
-  regex,
   rich,
   termcolor,
   yapf,
 
   # test dependencies
-  coverage,
-  lmdb,
-  parameterized,
-  pydantic,
-  pytest,
+  pytestCheckHook,
 }:
 
 buildPythonPackage (finalAttrs: {
@@ -49,18 +44,19 @@ buildPythonPackage (finalAttrs: {
     matplotlib
     numpy
     pyyaml
-    regex
     rich
     termcolor
     yapf
   ];
 
   nativeCheckInputs = [
-    coverage
-    lmdb
-    parameterized
-    pydantic
-    pytest
+    pytestCheckHook
+  ];
+
+  enabledTestPaths = [
+    "tests/test_logging/test_history_buffer.py"
+    "tests/test_registry/test_default_scope.py"
+    "tests/test_utils/test_manager.py"
   ];
 
   pythonImportsCheck = [ "mmengine" ];
