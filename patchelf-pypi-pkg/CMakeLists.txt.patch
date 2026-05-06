@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index aec7643..3292665 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -43,4 +43,8 @@ if(STRIP_EXECUTABLE)
+   add_dependencies(strip_patchelf_executable build_patchelf)
+ endif()
+ 
++if(NOT DEFINED SKBUILD_SCRIPTS_DIR)
++  set(SKBUILD_SCRIPTS_DIR "scripts")
++endif()
++
+ install(PROGRAMS "${patchelf_executable}" COMPONENT python DESTINATION "${SKBUILD_SCRIPTS_DIR}")
