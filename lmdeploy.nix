@@ -1,7 +1,3 @@
-# Enable Turbomind support for [lmdeploy.nix](lmdeploy.nix) . It should support CODA and ROCm, and ideally ascend, camb and maca.
-# Sources are located in [lmdeploy](lmdeploy) — for reference only, don't set the package to use them.
-# Nix docs for python packages are available locally in [python.md](python.md) .
-
 {
   lib,
   fetchFromGitHub,
