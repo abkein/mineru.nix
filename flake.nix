@@ -41,6 +41,7 @@
               };
               mmengine = callPackage ./mmengine.nix { };
               doclayout-yolo = callPackage ./doclayout-yolo.nix { };
+              thop = callPackage ./thop.nix { };
               flash-linear-attention = callPackage ./flash-linear-attention.nix {
 
               };
@@ -101,6 +102,7 @@
           tilelang = tilelang;
           vllm = vllm;
           doclayout-yolo = doclayout-yolo;
+          thop = thop;
           # patchelf-pypi = patchelf-pypi;
         };
 
