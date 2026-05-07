@@ -78,15 +78,15 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "mineru";
-  version = "3.1.6";
+  version = "3.1.7";
   pyproject = true;
   disable = pythonOlder "3.10";
 
   src = fetchFromGitHub {
-    owner = "LlmKira";
+    owner = "opendatalab";
     repo = finalAttrs.pname;
     rev = "mineru-${finalAttrs.version}-released";
-    hash = "sha256-SrMoB1AW0yWhIxIVnzl576xWyjVcIj4rSNHuKiapRZc=";
+    hash = "sha256-0167RTUI/ITW+zryVPHJWczr574GDLpL9/uZDdWdTDU=";
   };
 
   build-system = [
@@ -177,12 +177,16 @@ buildPythonPackage (finalAttrs: {
     # ]
   };
 
+  pythonRelaxDeps = [
+    "fast-langdetect"
+  ];
+
   pythonImportsCheck = [ "mineru" ];
 
   meta = with lib; {
     description = "A practical tool for converting PDF to Markdown";
     homepage = "https://mineru.net/";
-    license = licenses.gpl3;
+    license = licenses.asl20;
     maintainers = with maintainers; [ abkein ];
     mainProgram = "mineru";
     platforms = platforms.linux ++ platforms.darwin;
