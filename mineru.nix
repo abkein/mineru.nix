@@ -130,7 +130,8 @@ buildPythonPackage (finalAttrs: {
     magika
     mineru-vl-utils
     qwen-vl-utils
-  ];
+  ]
+  ++ mineru-vl-utils.optional-dependencies.transformers;
 
   optional-dependencies =
     let
@@ -141,14 +142,16 @@ buildPythonPackage (finalAttrs: {
       ];
       vllmExtra = [
         vllm
-      ];
+      ]
+      ++ mineru-vl-utils.optional-dependencies.vllm;
       # lmdeployExtra = [
       #   lmdeploy
       # ];
       mlxExtra = [
         mlx-vlm
         mlx
-      ];
+      ]
+      ++ mineru-vl-utils.optional-dependencies.mlx;
       pipelineExtra = [
         dill
         pyyaml
@@ -180,7 +183,7 @@ buildPythonPackage (finalAttrs: {
         coreExtra
         ++ lib.optionals stdenv.hostPlatform.isDarwin mlxExtra
         ++ lib.optionals stdenv.hostPlatform.isLinux vllmExtra;
-        # ++ lib.optionals stdenv.hostPlatform.isWindows lmdeployExtra;
+      # ++ lib.optionals stdenv.hostPlatform.isWindows lmdeployExtra;
     };
 
   pythonRelaxDeps = [
