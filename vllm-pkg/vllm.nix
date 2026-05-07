@@ -5,7 +5,6 @@
   buildPythonPackage,
   fetchFromGitHub,
   pythonOlder,
-  fetchpatch,
   symlinkJoin,
   autoAddDriverRunpath,
 
@@ -14,7 +13,6 @@
 
   # build-system
   cmake,
-  # grpcio-tools,
   jinja2,
   ninja,
   packaging,
@@ -41,8 +39,6 @@
   einops,
   fastapi,
   gguf,
-  # grpcio,
-  # grpcio-reflection,
   ijson,
   importlib-metadata,
   llguidance,
@@ -127,8 +123,8 @@ let
     name = "cutlass-source";
     owner = "NVIDIA";
     repo = "cutlass";
-    tag = "v4.2.1";
-    hash = "sha256-iP560D5Vwuj6wX1otJhwbvqe/X4mYVeKTpK533Wr5gY=";
+    tag = "v4.4.2";
+    hash = "sha256-0q9Ad0Z6E/rO2PdM4uQc8H0E0qs9uKc3reHepiHhjEc=";
   };
 
   # FlashMLA's Blackwell (SM100) kernels were developed against CUTLASS v3.9.0
@@ -156,8 +152,8 @@ let
       name = "FlashMLA-source";
       owner = "vllm-project";
       repo = "FlashMLA";
-      rev = "c2afa9cb93e674d5a9120a170a6da57b89267208";
-      hash = "sha256-pKlwxV6G9iHag/jbu3bAyvYvnu5TbrQwUMFV0AlGC3s=";
+      rev = "a6ec2ba7bd0a7dff98b3f4d3e6b52b159c48d78b";
+      hash = "sha256-Oj37H0swZdxaprpaHq0XfOCagc0ypYKpS8e6JzqcDQg=";
     };
 
     dontConfigure = true;
@@ -178,8 +174,8 @@ let
   triton-kernels = fetchFromGitHub {
     owner = "triton-lang";
     repo = "triton";
-    tag = "v3.5.0";
-    hash = "sha256-F6T0n37Lbs+B7UHNYzoIQHjNNv3TcMtoXjNrT8ZUlxY=";
+    tag = "v3.6.0";
+    hash = "sha256-JFSpQn+WsNnh7CAPlcpOcUp0nyKXNbJEANdXqmkt4Tc=";
   };
 
   # grep for GIT_TAG in the following file
@@ -203,23 +199,9 @@ let
       name = "flash-attention-source";
       owner = "vllm-project";
       repo = "flash-attention";
-      rev = "188be16520ceefdc625fdf71365585d2ee348fe2";
-      hash = "sha256-Osec+/IF3+UDtbIhDMBXzUeWJ7hDJNb5FpaVaziPSgM=";
+      rev = "f5bc33cfc02c744d24a2e9d50e6db656de40611c";
+      hash = "sha256-Bdvg5ROX4EFccrRElYnbGtHS9FD9qLY9ZwYfqTUYOnA=";
     };
-
-    patches = [
-      # fix Hopper build failure
-      # https://github.com/Dao-AILab/flash-attention/pull/1719
-      # https://github.com/Dao-AILab/flash-attention/pull/1723
-      (fetchpatch {
-        url = "https://github.com/Dao-AILab/flash-attention/commit/dad67c88d4b6122c69d0bed1cebded0cded71cea.patch";
-        hash = "sha256-JSgXWItOp5KRpFbTQj/cZk+Tqez+4mEz5kmH5EUeQN4=";
-      })
-      (fetchpatch {
-        url = "https://github.com/Dao-AILab/flash-attention/commit/e26dd28e487117ee3e6bc4908682f41f31e6f83a.patch";
-        hash = "sha256-NkCEowXSi+tiWu74Qt+VPKKavx0H9JeteovSJKToK9A=";
-      })
-    ];
 
     dontConfigure = true;
 
@@ -464,8 +446,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     einops
     fastapi
     gguf
-    # grpcio
-    # grpcio-reflection
     ijson
     importlib-metadata
     llguidance
@@ -583,7 +563,13 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     export MAX_JOBS="$NIX_BUILD_CORES"
   '';
 
-  pythonRelaxDeps = true;
+  pythonRelaxDeps = [
+    "llguidance"
+    "lark"
+    "setuptools"
+    "numba"
+    "torch"
+  ];
 
   pythonImportsCheck = [ "vllm" ];
 

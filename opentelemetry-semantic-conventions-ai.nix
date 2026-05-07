@@ -5,7 +5,7 @@
   pythonOlder,
 
   # build-system
-  hatchling,
+  poetry-core,
 }:
 
 buildPythonPackage (finalAttrs: {
@@ -20,7 +20,7 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-qvWbLyTXRWkhcLlthtfFVg9CRD3PiM7UmunUVC2xkC8=";
   };
 
-  build-system = [ hatchling ];
+  build-system = [ poetry-core ];
 
   pythonImportsCheck = [ "opentelemetry.semconv_ai" ];
 
