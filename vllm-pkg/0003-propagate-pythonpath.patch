@@ -9,5 +9,5 @@ index a2de597c8..4c2410209 100644
 -            _SUBPROCESS_COMMAND, input=input_bytes, capture_output=True
 +            _SUBPROCESS_COMMAND, input=input_bytes, capture_output=True, env={'PYTHONPATH': ':'.join(sys.path)},
          )
-
+ 
          # check if the subprocess is successful

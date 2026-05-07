@@ -32,6 +32,10 @@
               decord = callPackage ./decord-pkg/decord-py.nix { };
               mineru-vl-utils = callPackage ./mineru-vl-utils-pkg/mineru-vl-utils.nix { };
               mistral-common = callPackage ./mistral-common-pkg/mistral-common.nix { };
+              mlx = callPackage ./mlx-pkg/mlx.nix { };
+              mlx-vlm = callPackage ./mlx-vlm-pkg/mlx-vlm.nix { };
+              gradio-client = callPackage ./gradio-pkg/client.nix { };
+              gradio = callPackage ./gradio-pkg/gradio.nix { };
               vllm = callPackage ./vllm-pkg/vllm.nix { };
               opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai-pkg/opentelemetry-semantic-conventions-ai.nix { };
               mineru = callPackage ./mineru-pkg/mineru.nix {};
@@ -61,6 +65,10 @@
           decord-cpp = pkgs.decord-cpp;
           decord = decord;
           mineru-vl-utils = mineru-vl-utils;
+          mlx = mlx;
+          mlx-vlm = mlx-vlm;
+          gradio = gradio;
+          gradio-client = gradio-client;
           vllm = vllm;
           mistral-common = mistral-common;
           opentelemetry-semantic-conventions-ai = opentelemetry-semantic-conventions-ai;

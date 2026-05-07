@@ -14,7 +14,7 @@
 }:
 buildPythonPackage (finalAttrs: {
   pname = "fast-langdetect";
-  version = "1.0.0";
+  version = "1.0.1";
   pyproject = true;
   disabled = pythonOlder "3.9";
 
@@ -22,7 +22,7 @@ buildPythonPackage (finalAttrs: {
     owner = "LlmKira";
     repo = finalAttrs.pname;
     rev = "pypi_${finalAttrs.version}";
-    hash = "sha256-pj46gHG9cjkSjnYc88bSctL/1LAUe0jkBuM/GZWMsUI=";
+    hash = "sha256-EeuWcFGsMwX7tXTX7oC0K4gThU+pjfIVVd3q81JkDA8=";
   };
 
   build-system = [
