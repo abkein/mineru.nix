@@ -2,6 +2,7 @@
   lib,
   fetchFromGitHub,
   buildPythonPackage,
+  pythonOlder,
 
   # build
   setuptools,
@@ -12,6 +13,7 @@ buildPythonPackage (finalAttrs: {
   pname = "fasttext-predict";
   version = "0.9.2.4";
   pyproject = true;
+  disabled = pythonOlder "3.9";
 
   src = fetchFromGitHub {
     owner = "searxng";

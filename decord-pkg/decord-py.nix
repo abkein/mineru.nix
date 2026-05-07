@@ -54,7 +54,7 @@ buildPythonPackage (finalAttrs: {
     '';
     homepage = "https://github.com/dmlc/decord";
     license = licenses.asl20;
-    maintainers = [ abkein ];
+    maintainers = with maintainers; [ abkein ];
     platforms = platforms.linux ++ platforms.darwin;
   };
 })

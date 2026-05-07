@@ -2,13 +2,13 @@
   lib,
   fetchPypi,
   buildPythonPackage,
+  pythonOlder,
 
   # deps
   requests,
   pillow,
   av,
   packaging,
-  enableDecord ? true,
   decord,
 
   # build
@@ -22,6 +22,7 @@ buildPythonPackage (finalAttrs: {
   pname = "qwen_vl_utils";
   version = "0.0.14";
   pyproject = true;
+  disabled = pythonOlder "3.8";
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
@@ -37,10 +38,11 @@ buildPythonPackage (finalAttrs: {
     pillow
     av
     packaging
-  ]
-  ++ lib.optionals enableDecord [
-    decord
   ];
+
+  optional-dependencies = {
+    decord = [ decord ];
+  };
 
   checkInputs = [
     torch
@@ -49,12 +51,12 @@ buildPythonPackage (finalAttrs: {
 
   pythonImportsCheck = [ "qwen_vl_utils" ];
 
-  meta = {
+  meta = with lib; {
     description = "Qwen Vision Language Model Utils - PyTorch";
     homepage = "https://github.com/QwenLM/Qwen2-VL/tree/main/qwen-vl-utils";
-    license = lib.licenses.asl20;
-    maintainers = with lib.maintainers; [ abkein ];
-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    license = licenses.asl20;
+    maintainers = with maintainers; [ abkein ];
+    platforms = platforms.linux ++ platforms.darwin;
     pythonVersions = [
       "3.8"
       "3.9"

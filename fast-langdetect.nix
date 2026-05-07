@@ -2,6 +2,7 @@
   lib,
   fetchFromGitHub,
   buildPythonPackage,
+  pythonOlder,
 
   # deps
   requests,
@@ -15,6 +16,7 @@ buildPythonPackage (finalAttrs: {
   pname = "fast-langdetect";
   version = "1.0.0";
   pyproject = true;
+  disabled = pythonOlder "3.9";
 
   src = fetchFromGitHub {
     owner = "LlmKira";
@@ -35,12 +37,12 @@ buildPythonPackage (finalAttrs: {
 
   pythonImportsCheck = [ "fast_langdetect" ];
 
-  meta = {
+  meta = with lib; {
     description = "Quickly detect text language and segment language";
     homepage = "https://github.com/LlmKira/fast-langdetect";
-    license = lib.licenses.mit;
-    maintainers = with lib.maintainers; [ abkein ];
-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    license = licenses.mit;
+    maintainers = with maintainers; [ abkein ];
+    platforms = platforms.linux ++ platforms.darwin;
     pythonVersions = [
       "3.9"
       "3.10"
