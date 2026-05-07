@@ -14,7 +14,7 @@
 
   # build-system
   cmake,
-  grpcio-tools,
+  # grpcio-tools,
   jinja2,
   ninja,
   packaging,
@@ -41,8 +41,8 @@
   einops,
   fastapi,
   gguf,
-  grpcio,
-  grpcio-reflection,
+  # grpcio,
+  # grpcio-reflection,
   ijson,
   importlib-metadata,
   llguidance,
@@ -59,6 +59,7 @@
   opentelemetry-api,
   opentelemetry-exporter-otlp,
   opentelemetry-sdk,
+  opentelemetry-semantic-conventions-ai,
   outlines,
   pandas,
   partial-json-parser,
@@ -353,9 +354,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     ./0002-setup.py-nix-support-respect-cmakeFlags.patch
     ./0003-propagate-pythonpath.patch
     ./0005-drop-intel-reqs.patch
-    # ./0006-drop-rocm-extra-reqs.patch
-    # ./0007-fix-cpu-l2-cache-size-with-torch-2-11.patch
-    # ./0008-fix-cpu-amx-capability-with-torch-2-11.patch
   ];
 
   postPatch = ''
@@ -374,7 +372,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     substituteInPlace pyproject.toml \
       --replace-fail "torch ==" "torch >=" \
       --replace-fail "setuptools>=77.0.3,<81.0.0" "setuptools" \
-      # --replace-fail "grpcio-tools==1.78.0" "grpcio"
 
     # Ignore the python version check because it hard-codes minor versions and
     # lags behind `ray`'s python interpreter support
@@ -382,6 +379,13 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
       --replace-fail \
         'set(PYTHON_SUPPORTED_VERSIONS' \
         'set(PYTHON_SUPPORTED_VERSIONS "${lib.versions.majorMinor python.version}"'
+
+    # Nix's PyTorch does not vendor libgomp under torch.libs like upstream
+    # wheels do, so let the CPU backend find the compiler runtime directly.
+    substituteInPlace cmake/cpu_extension.cmake \
+      --replace-fail \
+        'PATHS ''${VLLM_TORCH_GOMP_SHIM_DIR}' \
+        'PATHS ''${VLLM_TORCH_GOMP_SHIM_DIR} ${lib.getLib stdenv.cc.cc}/lib'
   '';
 
   nativeBuildInputs = [
@@ -407,7 +411,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     torch
     wheel
     jinja2
-    # grpcio-tools
   ];
 
   buildInputs =
@@ -461,8 +464,8 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     einops
     fastapi
     gguf
-    grpcio
-    grpcio-reflection
+    # grpcio
+    # grpcio-reflection
     ijson
     importlib-metadata
     llguidance
@@ -479,6 +482,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     opentelemetry-api
     opentelemetry-exporter-otlp
     opentelemetry-sdk
+    opentelemetry-semantic-conventions-ai
     outlines
     pandas
     partial-json-parser

@@ -33,6 +33,7 @@
               mineru-vl-utils = callPackage ./mineru-vl-utils.nix { };
               mistral-common = callPackage ./mistral-common.nix { };
               vllm = callPackage ./vllm-pkg/vllm.nix { };
+              opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai.nix { };
               # lmdeploy = callPackage ./lmdeploy.nix {
               #   # Enable all optional dependencies by default
               #   enableLite = true;
@@ -78,6 +79,7 @@
           # tilelang = tilelang;
           vllm = vllm;
           mistral-common = mistral-common;
+          opentelemetry-semantic-conventions-ai = opentelemetry-semantic-conventions-ai;
           # doclayout-yolo = doclayout-yolo;
           # thop = thop;
         };
@@ -89,7 +91,8 @@
               mineru
               mistral-common
             ]
-            ++ mineru.optional-dependencies.all ++ mistral-common.optional-dependencies.all;
+            ++ mineru.optional-dependencies.all
+            ++ mistral-common.optional-dependencies.all;
         };
 
         apps = with pkgs.python3Packages; {
