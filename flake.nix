@@ -31,6 +31,7 @@
               qwen-vl-utils = callPackage ./qwen-vl-utils.nix { };
               decord = callPackage ./decord-pkg/decord-py.nix { };
               mineru-vl-utils = callPackage ./mineru-vl-utils.nix { };
+              mistral-common = callPackage ./mistral-common.nix { };
               vllm = callPackage ./vllm-pkg/vllm.nix { };
               # lmdeploy = callPackage ./lmdeploy.nix {
               #   # Enable all optional dependencies by default
@@ -76,6 +77,7 @@
           # flash-linear-attention = flash-linear-attention;
           # tilelang = tilelang;
           vllm = vllm;
+          mistral-common = mistral-common;
           # doclayout-yolo = doclayout-yolo;
           # thop = thop;
         };

@@ -2,9 +2,11 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
+  pythonOlder,
 
   # build-system
   setuptools,
+  wheel,
 
   # dependencies
   jsonschema,
@@ -17,6 +19,9 @@
   sentencepiece,
   tiktoken,
   typing-extensions,
+  llguidance,
+  jinja2,
+  uvloop,
 
   # tests
   click,
@@ -33,17 +38,21 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "mistral-common";
-  version = "1.11.1";
+  version = "1.11.2";
   pyproject = true;
+  disabled = pythonOlder "3.10";
 
   src = fetchFromGitHub {
     owner = "mistralai";
     repo = finalAttrs.pname;
     tag = "v${finalAttrs.version}";
-    hash = "sha256-wmU5keSAVLYD5LUkqKjNrXbKWxLHpXOEjUjCRCFsqN4=";
+    hash = "sha256-EXdZcBR61GNye8LqwIqRO8lP1lK6fqPJufWFO9XkkYQ=";
   };
 
-  build-system = [ setuptools ];
+  build-system = [
+    setuptools
+    wheel
+  ];
 
   dependencies = [
     jsonschema
@@ -56,32 +65,61 @@ buildPythonPackage (finalAttrs: {
     sentencepiece
     tiktoken
     typing-extensions
-  ];
+  ]
+  ++ pydantic-extra-types.optional-dependencies.pycountry;
 
   optional-dependencies = lib.fix (self: {
     opencv = [
       opencv-python-headless
     ];
+
     sentencepiece = [
       sentencepiece
     ];
+
     soundfile = [
       soundfile
     ];
+
     soxr = [
       soxr
     ];
+
     audio = self.soundfile ++ self.soxr;
+
     image = self.opencv;
+
+    guidance = [
+      llguidance
+      jinja2
+    ];
+
     hf-hub = [
       huggingface-hub
     ];
+
     server = [
       click
       fastapi
       pydantic-settings
     ]
-    ++ fastapi.optional-dependencies.standard;
+    ++ fastapi.optional-dependencies.standard
+    ++ lib.optionals (!(pythonOlder "3.14")) [
+      uvloop
+    ];
+
+    all = lib.flatten (
+      with self;
+      [
+        opencv
+        sentencepiece
+        audio
+        image
+        guidance
+        hf-hub
+        server
+      ]
+    );
   });
 
   pythonImportsCheck = [ "mistral_common" ];
@@ -118,5 +156,14 @@ buildPythonPackage (finalAttrs: {
     changelog = "https://github.com/mistralai/mistral-common/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.asl20;
     maintainers = with lib.maintainers; [ bgamari ];
+    mainProgram = "mistral_common";
+    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    pythonVersions = [
+      "3.10"
+      "3.11"
+      "3.12"
+      "3.13"
+      "3.14"
+    ];
   };
 })
