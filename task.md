@@ -7,7 +7,9 @@ For each package dependency <pkg> specified in [vllm.nix](vllm-pkg/vllm.nix):
 2. Check the <pkg> version in nixpkgs, e.g. `nix search nixpkgs <pkg>`.
    Note, that if looking for a Python package with package set, the package set should include both major and minor Python version, e.g. `python313Packages.transformers`, not `python3Packages.transformers`.
 3. Check the <pkg> version in local overlay (see [local-packages.md](local-packages.md)).
-4. If the nixpkgs version doesn't satisfy the requirement, add <pkg> into the table in [missing-dependencies.md](vllm-pkg/missing-dependencies.md)
+4. If in nixpkgs there is another major version that satisfies requirements, correct [vllm.nix](vllm-pkg/vllm.nix) expression itself.
+   For example, it could require `transformers<5.0.0`, while in nixpkgs there are `transformers-5.5.4` and `transformers_4-4.57.6`.
+5. If the nixpkgs version doesn't satisfy the requirement, add <pkg> into the table in [missing-dependencies.md](vllm-pkg/missing-dependencies.md). Even if local satisfies.
 
 `missing-dependencies.md` template:
 ```
@@ -15,7 +17,7 @@ For each package dependency <pkg> specified in [vllm.nix](vllm-pkg/vllm.nix):
 
 "Local version": `x.y.z`, `missing`.
 "nixpkgs version": `x.y.z`, `missing`.
-"Version match": `yes`, `ignored`, `less`, `higher`.
+"Version match" — requirements against any(local, nixpkgs): `yes`, `ignored`, `less`, `higher`, empty.
 "required version min": `x.y.z`, empty.
 "required version max": `x.y.z`, empty.
 "Local conflict" — whether local version conflicts with required version (min/max): `yes`, `no`.

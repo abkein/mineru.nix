@@ -2,7 +2,7 @@
 
 "Local version": `x.y.z`, `missing`.
 "nixpkgs version": `x.y.z`, `missing`.
-"Version match": `yes`, `ignored`, `less`, `higher`.
+"Version match" — requirements against any(local, nixpkgs): `yes`, `ignored`, `less`, `higher`, empty.
 "required version min": `x.y.z`, empty.
 "required version max": `x.y.z`, empty.
 "Local conflict" — whether local version conflicts with required version (min/max): `yes`, `no`.
