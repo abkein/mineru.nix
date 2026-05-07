@@ -90,9 +90,9 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-Eo9Fuft+LV3xz3gk2RPLPqswR+BIi+RFhNMscrJLDgs=";
   };
 
-  patches = [
-    ./0001-fix-mineru-vllm-cpu-defaults.patch
-  ];
+  # patches = [
+  #   ./0001-fix-mineru-vllm-cpu-defaults.patch
+  # ];
 
   build-system = [
     setuptools
@@ -192,13 +192,12 @@ buildPythonPackage (finalAttrs: {
 
   pythonRelaxDeps = [
     "fast-langdetect"
+    # "mineru-vl-utils"
   ];
 
   postPatch = ''
     substituteInPlace pyproject.toml \
       --replace-fail "'pypptx-with-oxml>=1.0.3,<2'" '"python-pptx"'
-    substituteInPlace mineru/version.py \
-      --replace-fail '__version__ = "3.1.6"' '__version__ = "${finalAttrs.version}"'
   '';
 
   pythonImportsCheck = [ "mineru" ];

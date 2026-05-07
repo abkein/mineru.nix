@@ -79,6 +79,11 @@ buildPythonPackage (finalAttrs: {
     # ];
   };
 
+  postPatch = ''
+    substituteInPlace mineru_vl_utils/version.py \
+      --replace-fail "0.2.6" "0.2.7"
+  '';
+
   pythonImportsCheck = [ "mineru_vl_utils" ];
 
   meta = with lib; {
