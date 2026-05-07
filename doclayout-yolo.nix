@@ -19,7 +19,8 @@
   tqdm,
   psutil,
   py-cpuinfo,
-  thop,
+  ultralytics-thop,
+  huggingface-hub,
   pandas,
   seaborn,
   albumentations,
@@ -65,6 +66,11 @@ buildPythonPackage (finalAttrs: {
     setuptools
   ];
 
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail '"thop>=0.1.1"' '"ultralytics-thop"'
+  '';
+
   dependencies = [
     matplotlib
     opencv-python
@@ -77,7 +83,8 @@ buildPythonPackage (finalAttrs: {
     tqdm
     psutil
     py-cpuinfo
-    thop
+    ultralytics-thop
+    huggingface-hub
     pandas
     seaborn
     albumentations
