@@ -35,7 +35,7 @@
 }:
 buildPythonPackage (finalAttrs: {
   pname = "mineru-vl-utils";
-  version = "0.2.6";
+  version = "0.2.7";
   pyproject = true;
   disable = pythonOlder "3.10";
 
@@ -43,7 +43,7 @@ buildPythonPackage (finalAttrs: {
     owner = "opendatalab";
     repo = finalAttrs.pname;
     rev = "mineru_vl_utils-${finalAttrs.version}-released";
-    hash = "sha256-n58bMY5H8HawhN8ev2wAu+r1dXkbLMXKJ4/SGXQ6nkE=";
+    hash = "sha256-MGama9N4bZh0LrW/pYR+j29D4gePg7Fo1AEomfNy4jc=";
   };
 
   build-system = [
