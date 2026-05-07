@@ -31,20 +31,24 @@
               qwen-vl-utils = callPackage ./qwen-vl-utils.nix { };
               decord = callPackage ./decord-pkg/decord-py.nix { };
               mineru-vl-utils = callPackage ./mineru-vl-utils.nix { };
-              vllm = callPackage ./vllm-pkg/vllm.nix { };
-              lmdeploy = callPackage ./lmdeploy.nix {
-                # Enable all optional dependencies by default
-                enableLite = true;
-                enableServe = true;
-                enableFlashLinearAttention = true;
-                enableTriton = true;
+              vllm = callPackage ./vllm-pkg/vllm.nix {
+                rocmSupport = true;
+                gpuTargets = [
+                  "gfx1103"
+                ];
               };
-              mmengine = callPackage ./mmengine.nix { };
-              doclayout-yolo = callPackage ./doclayout-yolo.nix { };
-              thop = callPackage ./thop.nix { };
-              flash-linear-attention = callPackage ./flash-linear-attention.nix { };
-              tilelang = callPackage ./tilelang.nix { };
-              # patchelf-pypi = callPackage ./patchelf-pypi-pkg/patchelf-pypi.nix { };
+              # lmdeploy = callPackage ./lmdeploy.nix {
+              #   # Enable all optional dependencies by default
+              #   enableLite = true;
+              #   enableServe = true;
+              #   enableFlashLinearAttention = true;
+              #   enableTriton = true;
+              # };
+              # mmengine = callPackage ./mmengine.nix { };
+              # doclayout-yolo = callPackage ./doclayout-yolo.nix { };
+              # thop = callPackage ./thop.nix { };
+              # flash-linear-attention = callPackage ./flash-linear-attention.nix { };
+              # tilelang = callPackage ./tilelang.nix { };
               mineru = callPackage ./mineru.nix { };
             }
           );
@@ -72,22 +76,19 @@
           decord-cpp = pkgs.decord-cpp;
           decord = decord;
           mineru-vl-utils = mineru-vl-utils;
-          lmdeploy = lmdeploy;
-          mmengine = mmengine;
-          flash-linear-attention = flash-linear-attention;
-          tilelang = tilelang;
+          # lmdeploy = lmdeploy;
+          # mmengine = mmengine;
+          # flash-linear-attention = flash-linear-attention;
+          # tilelang = tilelang;
           vllm = vllm;
-          doclayout-yolo = doclayout-yolo;
-          thop = thop;
-          # patchelf-pypi = patchelf-pypi;
+          # doclayout-yolo = doclayout-yolo;
+          # thop = thop;
         };
 
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs.python3Packages; [
             mineru
-            python
-            # pip
-          ];
+          ] ++ mineru.optional-dependencies.all;
         };
 
         apps = with pkgs.python3Packages; {

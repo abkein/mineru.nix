@@ -1,5 +1,6 @@
 {
   lib,
+  stdenv,
   fetchFromGitHub,
   buildPythonPackage,
   pythonOlder,
@@ -50,7 +51,7 @@
   vllm,
 
   # lmdeploy
-  lmdeploy,
+  lmdeploy ? null,
 
   # mlx-vlm
   mlx,
@@ -131,51 +132,56 @@ buildPythonPackage (finalAttrs: {
     qwen-vl-utils
   ];
 
-  optional-dependencies = {
-    vlm = [
-      torch
-      transformers
-      accelerate
-    ];
-    vllm = [
-      vllm
-    ];
-    lmdeploy = [
-      lmdeploy
-    ];
-    mlx = [
-      mlx-vlm
-      mlx
-    ];
-    pipeline = [
-      dill
-      pyyaml
-      ftfy
-      shapely
-      pyclipper
-      omegaconf
-      torch
-      torchvision
-      transformers
-      onnxruntime
-      albumentations
-    ];
-    gradio = [
-      gradio
-      gradio-pdf
-    ];
-    # core = [
-    #     "mineru[vlm]",
-    #     "mineru[pipeline]",
-    #     "mineru[gradio]",
-    # ];
-    # all = [
-    #     "mineru[core]",
-    #     "mineru[mlx] ; sys_platform == 'darwin'",
-    #     "mineru[vllm] ; sys_platform == 'linux'",
-    #     "mineru[lmdeploy] ; sys_platform == 'win32'",
-    # ]
-  };
+  optional-dependencies =
+    let
+      vlmExtra = [
+        torch
+        transformers
+        accelerate
+      ];
+      vllmExtra = [
+        vllm
+      ];
+      lmdeployExtra = [
+        lmdeploy
+      ];
+      mlxExtra = [
+        mlx-vlm
+        mlx
+      ];
+      pipelineExtra = [
+        dill
+        pyyaml
+        ftfy
+        shapely
+        pyclipper
+        omegaconf
+        torch
+        torchvision
+        transformers
+        onnxruntime
+        albumentations
+      ];
+      gradioExtra = [
+        gradio
+        gradio-pdf
+      ];
+      coreExtra = vlmExtra ++ pipelineExtra ++ gradioExtra;
+    in
+    {
+      vlm = vlmExtra;
+      vllm = vllmExtra;
+      lmdeploy = lmdeployExtra;
+      mlx = mlxExtra;
+      pipeline = pipelineExtra;
+      gradio = gradioExtra;
+      core = coreExtra;
+      all =
+        coreExtra
+        ++ lib.optionals stdenv.hostPlatform.isDarwin mlxExtra
+        ++ lib.optionals stdenv.hostPlatform.isLinux vllmExtra
+        ++ lib.optionals stdenv.hostPlatform.isWindows lmdeployExtra;
+    };
 
   pythonRelaxDeps = [
     "fast-langdetect"
