@@ -4,7 +4,7 @@
   inputs = {
     system-flake.url = "path:/home/kein/nixos-configuration";
     nixpkgs.follows = "system-flake/nixpkgs";
-    flake-utils.url = "github:numtide/flake-utils";
+    flake-utils.follows = "system-flake/flake-utils";
   };
 
   outputs =
@@ -36,12 +36,20 @@
               mlx-vlm = callPackage ./mlx-vlm-pkg/mlx-vlm.nix { };
               gradio-client = callPackage ./gradio-pkg/client.nix { };
               gradio = callPackage ./gradio-pkg/gradio.nix { };
+              anthropic = callPackage ./anthropic-pkg { };
+              llguidance = callPackage ./llguidance-pkg { };
+              transformers_4 = (pySuper.transformers_4.override {
+                huggingface-hub = pySuper.huggingface-hub_0;
+              }).overridePythonAttrs (_: {
+                catchConflicts = false;
+              });
               vllm = callPackage ./vllm-pkg/vllm.nix { };
               opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai-pkg/opentelemetry-semantic-conventions-ai.nix { };
               mineru = callPackage ./mineru-pkg/mineru.nix {};
             }
           );
 
+          oneDNN = self.callPackage ./onednn-pkg { };
           decord-cpp = self.callPackage ./decord-pkg/decord-cpp.nix { };
         };
 
@@ -50,6 +58,9 @@
           overlays = [ overlay ];
           config = {
             allowUnfree = true;
+            problems.handlers = {
+              transformers.broken = "warn";
+            };
           };
         };
       in
@@ -69,9 +80,12 @@
           mlx-vlm = mlx-vlm;
           gradio = gradio;
           gradio-client = gradio-client;
+          anthropic = anthropic;
+          llguidance = llguidance;
           vllm = vllm;
           mistral-common = mistral-common;
           opentelemetry-semantic-conventions-ai = opentelemetry-semantic-conventions-ai;
+          oneDNN = pkgs.oneDNN;
         };
 
         devShells.default = pkgs.mkShell {
