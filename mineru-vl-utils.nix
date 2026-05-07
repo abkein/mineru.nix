@@ -29,7 +29,7 @@
   lmdeploy,
   qwen-vl-utils,
 
-  # build
+  # build-system
   setuptools,
   wheel,
 }:

@@ -42,18 +42,10 @@
               mmengine = callPackage ./mmengine.nix { };
               doclayout-yolo = callPackage ./doclayout-yolo.nix { };
               thop = callPackage ./thop.nix { };
-              flash-linear-attention = callPackage ./flash-linear-attention.nix {
-
-              };
+              flash-linear-attention = callPackage ./flash-linear-attention.nix { };
               tilelang = callPackage ./tilelang.nix { };
               # patchelf-pypi = callPackage ./patchelf-pypi-pkg/patchelf-pypi.nix { };
-              mineru = callPackage ./mineru.nix {
-                # Enable optional backends as needed:
-                # enableVLM = true;
-                # enablePipeline = true;
-                # enableAPI = true;
-                # enableGradio = true;
-              };
+              mineru = callPackage ./mineru.nix { };
             }
           );
 
@@ -78,22 +70,6 @@
           fast-langdetect = fast-langdetect;
           qwen-vl-utils = qwen-vl-utils;
           decord-cpp = pkgs.decord-cpp;
-          # decord-cpp-debug = self.packages.${system}.decord-cpp.overrideAttrs (old: {
-          #   nativeBuildInputs =
-          #     (old.nativeBuildInputs or [ ])
-          #     ++ (with pkgs; [
-          #       breakpointHook
-          #       tree
-          #     ]);
-          #   postInstall = ''
-          #     echo "Forcing breakpoint at start of installPhase"
-          #     exit 1
-          #   '';
-          #   # preFixup = ''
-          #   #   echo "Forcing breakpoint at start of installPhase"
-          #   #   exit 1
-          #   # '';
-          # });
           decord = decord;
           mineru-vl-utils = mineru-vl-utils;
           lmdeploy = lmdeploy;
