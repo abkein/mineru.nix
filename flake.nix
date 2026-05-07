@@ -32,7 +32,10 @@
               decord = callPackage ./decord-pkg/decord-py.nix { };
               mineru-vl-utils = callPackage ./mineru-vl-utils.nix { };
               mistral-common = callPackage ./mistral-common.nix { };
-              vllm = callPackage ./vllm-pkg/vllm.nix { };
+              vllm = callPackage ./vllm-pkg/vllm.nix {
+                cudaSupport = false;
+                rocmSupport = false;
+              };
               # torch = pySuper.torch.override { rocmSupport = true; };
               opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai.nix { };
               # lmdeploy = callPackage ./lmdeploy.nix {
@@ -90,7 +93,6 @@
           buildInputs =
             with pkgs.python3Packages;
             [
-              nixl
               mineru
               mistral-common
             ]
