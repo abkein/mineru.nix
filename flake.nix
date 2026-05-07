@@ -24,36 +24,17 @@
               callPackage = pySelf.callPackage;
             in
             {
-              pdftext = callPackage ./pdftext.nix { };
-              robust-downloader = callPackage ./robust-downloader.nix { };
-              fasttext-predict = callPackage ./fasttext-predict.nix { };
-              fast-langdetect = callPackage ./fast-langdetect.nix { };
-              qwen-vl-utils = callPackage ./qwen-vl-utils.nix { };
+              pdftext = callPackage ./pdftext-pkg/pdftext.nix { };
+              robust-downloader = callPackage ./robust-downloader-pkg/robust-downloader.nix { };
+              fasttext-predict = callPackage ./fasttext-predict-pkg/fasttext-predict.nix { };
+              fast-langdetect = callPackage ./fast-langdetect-pkg/fast-langdetect.nix { };
+              qwen-vl-utils = callPackage ./qwen-vl-utils-pkg/qwen-vl-utils.nix { };
               decord = callPackage ./decord-pkg/decord-py.nix { };
-              mineru-vl-utils = callPackage ./mineru-vl-utils.nix { };
-              mistral-common = callPackage ./mistral-common.nix { };
-              vllm = callPackage ./vllm-pkg/vllm.nix {
-                cudaSupport = false;
-                rocmSupport = false;
-              };
-              # torch = pySuper.torch.override { rocmSupport = true; };
-              opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai.nix { };
-              # lmdeploy = callPackage ./lmdeploy.nix {
-              #   # Enable all optional dependencies by default
-              #   enableLite = true;
-              #   enableServe = true;
-              #   enableFlashLinearAttention = true;
-              #   enableTriton = true;
-              # };
-              # mmengine = callPackage ./mmengine.nix { };
-              # doclayout-yolo = callPackage ./doclayout-yolo.nix { };
-              # thop = callPackage ./thop.nix { };
-              # flash-linear-attention = callPackage ./flash-linear-attention.nix { };
-              # tilelang = callPackage ./tilelang.nix { };
-              mineru = callPackage ./mineru.nix {};
-              #   transformers = pySuper.transformers_4.override { huggingface-hub = pySuper.huggingface-hub_0;};
-              #   huggingface-hub = pySuper.huggingface-hub_0;
-              # };
+              mineru-vl-utils = callPackage ./mineru-vl-utils-pkg/mineru-vl-utils.nix { };
+              mistral-common = callPackage ./mistral-common-pkg/mistral-common.nix { };
+              vllm = callPackage ./vllm-pkg/vllm.nix { };
+              opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai-pkg/opentelemetry-semantic-conventions-ai.nix { };
+              mineru = callPackage ./mineru-pkg/mineru.nix {};
             }
           );
 
@@ -80,16 +61,9 @@
           decord-cpp = pkgs.decord-cpp;
           decord = decord;
           mineru-vl-utils = mineru-vl-utils;
-          # lmdeploy = lmdeploy;
-          # mmengine = mmengine;
-          # flash-linear-attention = flash-linear-attention;
-          # tilelang = tilelang;
           vllm = vllm;
           mistral-common = mistral-common;
           opentelemetry-semantic-conventions-ai = opentelemetry-semantic-conventions-ai;
-          # torch = torch;
-          # doclayout-yolo = doclayout-yolo;
-          # thop = thop;
         };
 
         devShells.default = pkgs.mkShell {
@@ -97,10 +71,8 @@
             with pkgs.python3Packages;
             [
               mineru
-              mistral-common
             ]
-            ++ mineru.optional-dependencies.all
-            ++ mistral-common.optional-dependencies.all;
+            ++ mineru.optional-dependencies.all;
           shellHook = ''
             export VLLM_CPU_KVCACHE_SPACE=40
             export VLLM_CPU_NUM_OF_RESERVED_CPU=2
