@@ -2,8 +2,9 @@
   lib,
   fetchFromGitHub,
   buildPythonPackage,
+  pythonOlder,
 
-  # base deps
+  # dependencies
   httpx,
   httpx-retries,
   aiofiles,
@@ -11,29 +12,32 @@
   pydantic,
   loguru,
 
-  enableTransformers ? true,
+  # optional dependencies
+  # transformers
   torch,
   transformers,
   accelerate,
   torchvision,
 
-  enableVLLM ? true,
+  # vllm
   vllm,
 
-  enableMLX-VLM ? true,
+  # mlx-vlm
   mlx-vlm,
 
-  enableLMDeploy ? true,
+  # mldeploy
   lmdeploy,
   qwen-vl-utils,
 
   # build
   setuptools,
+  wheel,
 }:
 buildPythonPackage (finalAttrs: {
   pname = "mineru-vl-utils";
   version = "0.2.6";
   pyproject = true;
+  disable = pythonOlder "3.10";
 
   src = fetchFromGitHub {
     owner = "opendatalab";
@@ -44,33 +48,36 @@ buildPythonPackage (finalAttrs: {
 
   build-system = [
     setuptools
+    wheel
   ];
 
-  dependencies =
-    [
-      httpx
-      httpx-retries
-      aiofiles
-      pillow
-      pydantic
-      loguru
-    ]
-    ++ lib.optionals enableTransformers [
+  dependencies = [
+    httpx
+    httpx-retries
+    aiofiles
+    pillow
+    pydantic
+    loguru
+  ];
+
+  optional-dependencies = {
+    transformers = [
       torch
       transformers
       accelerate
       torchvision
-    ]
-    ++ lib.optionals enableVLLM [
+    ];
+    vllm = [
       vllm
-    ]
-    ++ lib.optionals enableMLX-VLM [
+    ];
+    mlx = [
       mlx-vlm
-    ]
-    ++ lib.optionals enableLMDeploy [
+    ];
+    lmdeploy = [
       lmdeploy
       qwen-vl-utils
     ];
+  };
 
   pythonImportsCheck = [ "mineru_vl_utils" ];
 
