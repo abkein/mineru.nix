@@ -37,7 +37,9 @@ buildPythonPackage (finalAttrs: {
     click
   ];
 
-  pythonRelaxDeps = true;
+  pythonRelaxDeps = [
+    "pypdfium2"
+  ];
   doCheck = false;
 
   pythonImportsCheck = [ "pdftext" ];
