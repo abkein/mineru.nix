@@ -336,6 +336,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     ./0002-setup.py-nix-support-respect-cmakeFlags.patch
     ./0003-propagate-pythonpath.patch
     ./0005-drop-intel-reqs.patch
+    ./0009-tie-qwen2-vl-language-model-embeddings.patch
   ];
 
   postPatch = ''

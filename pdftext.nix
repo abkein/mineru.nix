@@ -9,6 +9,10 @@
   pydantic,
   pydantic-settings,
   click,
+  numpy,
+
+  # tests
+  pytestCheckHook,
 
   # build
   poetry-core,
@@ -39,6 +43,11 @@ buildPythonPackage (finalAttrs: {
 
   pythonRelaxDeps = [
     "pypdfium2"
+  ];
+
+  nativeCheckInputs = [
+    pytestCheckHook
+    numpy
   ];
 
   pythonImportsCheck = [ "pdftext" ];

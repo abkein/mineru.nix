@@ -90,6 +90,10 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-0167RTUI/ITW+zryVPHJWczr574GDLpL9/uZDdWdTDU=";
   };
 
+  patches = [
+    ./0001-fix-mineru-vllm-cpu-defaults.patch
+  ];
+
   build-system = [
     setuptools
     wheel
