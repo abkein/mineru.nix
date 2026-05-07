@@ -13,4 +13,5 @@ If a package is found, but its version is higher than needed, then I recommend t
    This would print the commit at which the package was updated to higher version, and the commit of interest would be right below (adjust `-B5 -A10` if necessary).
 3. Knowing the last commit before the package was updated, we can checkout it: `git --git-dir=/home/kein/repos/nixpkgs/.git checkout -q <commit-id>`
 4. Ta-Da, `/home/kein/repos/nixpkgs/path/to/package` now contains the needed version of the package.
-5. Bring the tree state back to HEAD: `git --git-dir=/home/kein/repos/nixpkgs/.git checkout -q`.
+5. Create a folder here `<pkg-name>-pkg` and copy all the related files of the package into it.
+6. Bring the tree state back to HEAD: `git --git-dir=/home/kein/repos/nixpkgs/.git checkout -q`.
