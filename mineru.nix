@@ -2,25 +2,36 @@
   lib,
   fetchFromGitHub,
   buildPythonPackage,
+  pythonOlder,
 
-  # deps
+  # dependencies
+  pdfminer-six,
+  pypdf,
+  opencv-python,
+  python-docx,
+  python-pptx,
+  mammoth,
+  pylatexenc,
+  lxml,
+  pandas,
+  openpyxl,
+  fastapi,
+  python-multipart,
+  uvicorn,
   boto3,
   click,
   loguru,
   numpy,
-  pdfminer-six,
   tqdm,
   requests,
   httpx,
   pillow,
   pypdfium2,
-  pypdf,
   reportlab,
   pdftext,
   modelscope,
   huggingface-hub,
   json-repair,
-  opencv-python,
   fast-langdetect,
   scikit-image,
   openai,
@@ -29,15 +40,24 @@
   mineru-vl-utils,
   qwen-vl-utils,
 
-  enableVLM ? false,
+  # optional dependencies
+  # vlm
   torch,
   transformers,
   accelerate,
 
-  enablePipeline ? false,
-  matplotlib,
-  ultralytics,
-  doclayout_yolo,
+  # vllm
+  vllm,
+
+  # lmdeploy
+  lmdeploy,
+
+  # mlx-vlm
+  mlx,
+  mlx-vlm,
+  albumentations,
+
+  #pipeline
   dill,
   pyyaml,
   ftfy,
@@ -47,23 +67,20 @@
   torchvision,
   onnxruntime,
 
-  enableAPI ? false,
-  fastapi,
-  python-multipart,
-  uvicorn,
-
-  enableGradio ? false,
+  # gradio
   gradio,
   gradio-pdf,
 
-  # build
+  # build-system
   setuptools,
+  wheel,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "mineru";
   version = "3.1.6";
   pyproject = true;
+  disable = pythonOlder "3.10";
 
   src = fetchFromGitHub {
     owner = "LlmKira";
@@ -74,26 +91,37 @@ buildPythonPackage (finalAttrs: {
 
   build-system = [
     setuptools
+    wheel
   ];
 
   dependencies = [
+    pdfminer-six
+    pypdf
+    opencv-python
+    python-docx
+    python-pptx
+    mammoth
+    pylatexenc
+    lxml
+    pandas
+    openpyxl
+    fastapi
+    python-multipart
+    uvicorn
     boto3
     click
     loguru
     numpy
-    pdfminer-six
     tqdm
     requests
     httpx
     pillow
     pypdfium2
-    pypdf
     reportlab
     pdftext
     modelscope
     huggingface-hub
     json-repair
-    opencv-python
     fast-langdetect
     scikit-image
     openai
@@ -101,46 +129,63 @@ buildPythonPackage (finalAttrs: {
     magika
     mineru-vl-utils
     qwen-vl-utils
-  ]
-  ++ lib.optionals enableVLM [
-    torch
-    transformers
-    accelerate
-  ]
-  ++ lib.optionals enablePipeline [
-    matplotlib
-    ultralytics
-    doclayout_yolo
-    dill
-    pyyaml
-    ftfy
-    shapely
-    pyclipper
-    omegaconf
-    torchvision
-    onnxruntime
-  ]
-  ++ lib.optionals enableAPI [
-    fastapi
-    python-multipart
-    uvicorn
-  ]
-  ++ lib.optionals enableGradio [
-    gradio
-    gradio-pdf
   ];
+
+  optional-dependencies = {
+    vlm = [
+      torch
+      transformers
+      accelerate
+    ];
+    vllm = [
+      vllm
+    ];
+    lmdeploy = [
+      lmdeploy
+    ];
+    mlx = [
+      mlx-vlm
+      mlx
+    ];
+    pipeline = [
+      dill
+      pyyaml
+      ftfy
+      shapely
+      pyclipper
+      omegaconf
+      torch
+      torchvision
+      transformers
+      onnxruntime
+      albumentations
+    ];
+    gradio = [
+      gradio
+      gradio-pdf
+    ];
+    # core = [
+    #     "mineru[vlm]",
+    #     "mineru[pipeline]",
+    #     "mineru[gradio]",
+    # ];
+    # all = [
+    #     "mineru[core]",
+    #     "mineru[mlx] ; sys_platform == 'darwin'",
+    #     "mineru[vllm] ; sys_platform == 'linux'",
+    #     "mineru[lmdeploy] ; sys_platform == 'win32'",
+    # ]
+  };
 
   pythonImportsCheck = [ "mineru" ];
 
-  doCheck = false; # Tests require network access for models
-
-  meta = {
+  meta = with lib; {
     description = "A practical tool for converting PDF to Markdown";
     homepage = "https://mineru.net/";
-    license = lib.licenses.gpl3;
-    maintainers = [ ];
+    license = licenses.gpl3;
+    maintainers = with maintainers; [ abkein ];
     mainProgram = "mineru";
-    platforms = lib.platforms.linux ++ lib.platforms.darwin;
+    platforms = platforms.linux ++ platforms.darwin;
     pythonVersions = [
       "3.10"
       "3.11"
