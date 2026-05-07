@@ -4,7 +4,7 @@
 | --------------- | ------- | ------------- | --------------- | -------------------- | -------------------- | ------------- | ------------------------------------------------------------------------------ |
 | pdftext         |         | 0.6.3         | missing         | 0.6.3                |                      | yes           | local package satisfies the requirement                                        |
 | fast-langdetect |         | 1.0.0         | missing         | 0.2.3                | <0.3.0               | no            | local package is present, but its version is above the allowed maximum         |
-| mineru-vl-utils |         | 0.2.6         | missing         | 0.2.7                | <1                   | no            | local package is present, but its version is below the required minimum        |
+| mineru-vl-utils |         | 0.2.7         | missing         | 0.2.7                | <1                   | yes           | local package is present, but its version is below the required minimum        |
 | qwen-vl-utils   |         | 0.0.14        | missing         | 0.0.14               | <1                   | yes           | local package satisfies the requirement                                        |
 | python-pptx     | ignore  |               | 1.0.2           | 1.0.3                | <2                   | ignored       | upstream requires `pypptx-with-oxml`; `mineru.nix` patches it to `python-pptx` |
 | vllm            |         | 0.12.0        | 0.16.0          | 0.10.1.1             | <0.12                | no            | local package is present, but equals the exclusive upper bound                 |
