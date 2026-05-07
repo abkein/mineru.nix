@@ -26,8 +26,8 @@
   mlx-vlm,
 
   # mldeploy
-  lmdeploy,
-  qwen-vl-utils,
+  # lmdeploy,
+  # qwen-vl-utils,
 
   # build-system
   setuptools,
@@ -73,10 +73,10 @@ buildPythonPackage (finalAttrs: {
     mlx = [
       mlx-vlm
     ];
-    lmdeploy = [
-      lmdeploy
-      qwen-vl-utils
-    ];
+    # lmdeploy = [
+    #   lmdeploy
+    #   qwen-vl-utils
+    # ];
   };
 
   pythonImportsCheck = [ "mineru_vl_utils" ];

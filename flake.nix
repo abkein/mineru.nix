@@ -31,12 +31,7 @@
               qwen-vl-utils = callPackage ./qwen-vl-utils.nix { };
               decord = callPackage ./decord-pkg/decord-py.nix { };
               mineru-vl-utils = callPackage ./mineru-vl-utils.nix { };
-              vllm = callPackage ./vllm-pkg/vllm.nix {
-                rocmSupport = true;
-                gpuTargets = [
-                  "gfx1103"
-                ];
-              };
+              vllm = callPackage ./vllm-pkg/vllm.nix { };
               # lmdeploy = callPackage ./lmdeploy.nix {
               #   # Enable all optional dependencies by default
               #   enableLite = true;
@@ -86,9 +81,12 @@
         };
 
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs.python3Packages; [
-            mineru
-          ] ++ mineru.optional-dependencies.all;
+          buildInputs =
+            with pkgs.python3Packages;
+            [
+              mineru
+            ]
+            ++ mineru.optional-dependencies.all;
         };
 
         apps = with pkgs.python3Packages; {

@@ -51,7 +51,7 @@
   vllm,
 
   # lmdeploy
-  lmdeploy ? null,
+  # lmdeploy ? null,
 
   # mlx-vlm
   mlx,
@@ -142,9 +142,9 @@ buildPythonPackage (finalAttrs: {
       vllmExtra = [
         vllm
       ];
-      lmdeployExtra = [
-        lmdeploy
-      ];
+      # lmdeployExtra = [
+      #   lmdeploy
+      # ];
       mlxExtra = [
         mlx-vlm
         mlx
@@ -171,7 +171,7 @@ buildPythonPackage (finalAttrs: {
     {
       vlm = vlmExtra;
       vllm = vllmExtra;
-      lmdeploy = lmdeployExtra;
+      # lmdeploy = lmdeployExtra;
       mlx = mlxExtra;
       pipeline = pipelineExtra;
       gradio = gradioExtra;
@@ -179,8 +179,8 @@ buildPythonPackage (finalAttrs: {
       all =
         coreExtra
         ++ lib.optionals stdenv.hostPlatform.isDarwin mlxExtra
-        ++ lib.optionals stdenv.hostPlatform.isLinux vllmExtra
-        ++ lib.optionals stdenv.hostPlatform.isWindows lmdeployExtra;
+        ++ lib.optionals stdenv.hostPlatform.isLinux vllmExtra;
+        # ++ lib.optionals stdenv.hostPlatform.isWindows lmdeployExtra;
     };
 
   pythonRelaxDeps = [
