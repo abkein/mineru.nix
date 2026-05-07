@@ -50,7 +50,10 @@
               # thop = callPackage ./thop.nix { };
               # flash-linear-attention = callPackage ./flash-linear-attention.nix { };
               # tilelang = callPackage ./tilelang.nix { };
-              mineru = callPackage ./mineru.nix { };
+              mineru = callPackage ./mineru.nix {};
+              #   transformers = pySuper.transformers_4.override { huggingface-hub = pySuper.huggingface-hub_0;};
+              #   huggingface-hub = pySuper.huggingface-hub_0;
+              # };
             }
           );
 

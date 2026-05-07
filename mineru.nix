@@ -31,7 +31,7 @@
   reportlab,
   pdftext,
   modelscope,
-  huggingface-hub,
+  huggingface-hub_0,
   json-repair,
   fast-langdetect,
   scikit-image,
@@ -44,7 +44,7 @@
   # optional dependencies
   # vlm
   torch,
-  transformers,
+  transformers_4,
   accelerate,
 
   # vllm
@@ -125,7 +125,7 @@ buildPythonPackage (finalAttrs: {
     reportlab
     pdftext
     modelscope
-    huggingface-hub
+    huggingface-hub_0
     json-repair
     fast-langdetect
     scikit-image
@@ -141,7 +141,7 @@ buildPythonPackage (finalAttrs: {
     let
       vlmExtra = [
         torch
-        transformers
+        transformers_4
         accelerate
       ];
       vllmExtra = [
@@ -165,7 +165,7 @@ buildPythonPackage (finalAttrs: {
         omegaconf
         torch
         torchvision
-        transformers
+        transformers_4
         onnxruntime
         albumentations
       ];

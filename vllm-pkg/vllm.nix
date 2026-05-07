@@ -4,91 +4,76 @@
   python,
   buildPythonPackage,
   fetchFromGitHub,
-  pythonOlder,
+  fetchpatch,
   symlinkJoin,
   autoAddDriverRunpath,
 
-  # nativeBuildInputs
-  which,
-
-  # build-system
+  # build system
   cmake,
   jinja2,
   ninja,
   packaging,
   setuptools,
   setuptools-scm,
-  wheel,
-
-  # buildInputs
-  onednn,
-  numactl,
-  llvmPackages,
 
   # dependencies
-  aioprometheus,
-  amdsmi,
-  anthropic,
-  bitsandbytes,
-  blake3,
-  cachetools,
-  cbor2,
-  compressed-tensors,
-  datasets,
-  depyf,
-  einops,
-  fastapi,
-  gguf,
-  ijson,
-  importlib-metadata,
-  llguidance,
-  lm-format-enforcer,
-  mcp,
-  mistral-common,
-  model-hosting-container-standards,
-  msgspec,
-  numba,
-  numpy,
-  openai,
-  openai-harmony,
-  opencv-python-headless,
-  opentelemetry-api,
-  opentelemetry-exporter-otlp,
-  opentelemetry-sdk,
-  opentelemetry-semantic-conventions-ai,
-  outlines,
-  pandas,
-  partial-json-parser,
-  peft,
-  prometheus-fastapi-instrumentator,
-  py-cpuinfo,
-  pyarrow,
-  pybase64,
-  pydantic,
-  python-json-logger,
-  python-multipart,
-  pyzmq,
-  ray,
-  sentencepiece,
-  setproctitle,
-  tiktoken,
-  timm,
-  tokenizers,
+  which,
   torch,
-  torchaudio,
-  torchvision,
-  transformers,
-  uvicorn,
+  outlines,
+  psutil,
+  ray,
+  pandas,
+  pyarrow,
+  sentencepiece,
+  numpy,
+  transformers_4,
   xformers,
   xgrammar,
-  # linux-only
-  psutil,
-  py-libnuma,
-  util-linux,
-  # cuda-only
-  cupy,
-  flashinfer,
+  numba,
+  fastapi,
+  uvicorn,
+  pydantic,
+  aioprometheus,
+  anthropic,
   nvidia-ml-py,
+  openai,
+  pyzmq,
+  tiktoken,
+  torchaudio,
+  torchvision,
+  py-cpuinfo,
+  lm-format-enforcer,
+  prometheus-fastapi-instrumentator,
+  cupy,
+  cbor2,
+  pybase64,
+  gguf,
+  einops,
+  importlib-metadata,
+  partial-json-parser,
+  compressed-tensors,
+  mistral-common,
+  msgspec,
+  model-hosting-container-standards,
+  numactl,
+  tokenizers,
+  oneDNN,
+  blake3,
+  depyf,
+  opencv-python-headless,
+  cachetools,
+  llguidance,
+  python-json-logger,
+  python-multipart,
+  llvmPackages,
+  opentelemetry-sdk,
+  opentelemetry-api,
+  opentelemetry-exporter-otlp,
+  bitsandbytes,
+  flashinfer,
+  py-libnuma,
+  setproctitle,
+  openai-harmony,
 
   # optional-dependencies
   # audio
@@ -123,8 +108,8 @@ let
     name = "cutlass-source";
     owner = "NVIDIA";
     repo = "cutlass";
-    tag = "v4.4.2";
-    hash = "sha256-0q9Ad0Z6E/rO2PdM4uQc8H0E0qs9uKc3reHepiHhjEc=";
+    tag = "v4.2.1";
+    hash = "sha256-iP560D5Vwuj6wX1otJhwbvqe/X4mYVeKTpK533Wr5gY=";
   };
 
   # FlashMLA's Blackwell (SM100) kernels were developed against CUTLASS v3.9.0
@@ -137,8 +122,8 @@ let
   cutlass-flashmla = fetchFromGitHub {
     owner = "NVIDIA";
     repo = "cutlass";
-    rev = "147f5673d0c1c3dcf66f78d677fd647e4a020219";
-    hash = "sha256-dHQto08IwTDOIuFUp9jwm1MWkFi8v2YJ/UESrLuG71g=";
+    tag = "v3.9.0";
+    hash = "sha256-Q6y/Z6vahASeSsfxvZDwbMFHGx8CnsF90IlveeVLO9g=";
   };
 
   flashmla = stdenv.mkDerivation {
@@ -152,8 +137,8 @@ let
       name = "FlashMLA-source";
       owner = "vllm-project";
       repo = "FlashMLA";
-      rev = "a6ec2ba7bd0a7dff98b3f4d3e6b52b159c48d78b";
-      hash = "sha256-Oj37H0swZdxaprpaHq0XfOCagc0ypYKpS8e6JzqcDQg=";
+      rev = "46d64a8ebef03fa50b4ae74937276a5c940e3f95";
+      hash = "sha256-jtMzWB5hKz8mJGsdK6q4YpQbGp9IrQxbwmB3a64DIl0=";
     };
 
     dontConfigure = true;
@@ -167,15 +152,6 @@ let
     installPhase = ''
       cp -rva . $out
     '';
-  };
-
-  # grep for DEFAULT_TRITON_KERNELS_TAG in the following file
-  # https://github.com/vllm-project/vllm/blob/v${version}/cmake/external_projects/triton_kernels.cmake
-  triton-kernels = fetchFromGitHub {
-    owner = "triton-lang";
-    repo = "triton";
-    tag = "v3.6.0";
-    hash = "sha256-JFSpQn+WsNnh7CAPlcpOcUp0nyKXNbJEANdXqmkt4Tc=";
   };
 
   # grep for GIT_TAG in the following file
@@ -199,9 +175,23 @@ let
       name = "flash-attention-source";
       owner = "vllm-project";
       repo = "flash-attention";
-      rev = "f5bc33cfc02c744d24a2e9d50e6db656de40611c";
-      hash = "sha256-Bdvg5ROX4EFccrRElYnbGtHS9FD9qLY9ZwYfqTUYOnA=";
+      rev = "86f8f157cf82aa2342743752b97788922dd7de43";
+      hash = "sha256-+h43jMte/29kraNtPiloSQFfCay4W3NNIlzvs47ygyM=";
     };
+
+    patches = [
+      # fix Hopper build failure
+      # https://github.com/Dao-AILab/flash-attention/pull/1719
+      # https://github.com/Dao-AILab/flash-attention/pull/1723
+      (fetchpatch {
+        url = "https://github.com/Dao-AILab/flash-attention/commit/dad67c88d4b6122c69d0bed1cebded0cded71cea.patch";
+        hash = "sha256-JSgXWItOp5KRpFbTQj/cZk+Tqez+4mEz5kmH5EUeQN4=";
+      })
+      (fetchpatch {
+        url = "https://github.com/Dao-AILab/flash-attention/commit/e26dd28e487117ee3e6bc4908682f41f31e6f83a.patch";
+        hash = "sha256-NkCEowXSi+tiWu74Qt+VPKKavx0H9JeteovSJKToK9A=";
+      })
+    ];
 
     dontConfigure = true;
 
@@ -222,7 +212,7 @@ let
 
   cpuSupport = !cudaSupport && !rocmSupport;
 
-  # https://github.com/pytorch/pytorch/blob/v2.9.1/torch/utils/cpp_extension.py#L2407-L2410
+  # https://github.com/pytorch/pytorch/blob/v2.8.0/torch/utils/cpp_extension.py#L2411-L2414
   supportedTorchCudaCapabilities =
     let
       real = [
@@ -245,10 +235,10 @@ let
         "9.0a"
         "10.0"
         "10.0a"
+        "10.1"
+        "10.1a"
         "10.3"
         "10.3a"
-        "11.0"
-        "11.0a"
         "12.0"
         "12.0a"
         "12.1"
@@ -284,7 +274,7 @@ let
     else if cudaSupport then
       gpuArchWarner supportedCudaCapabilities unsupportedCudaCapabilities
     else if rocmSupport then
-      rocmPackages.clr.localGpuTargets or rocmPackages.clr.gpuTargets
+      rocmPackages.clr.gpuTargets
     else
       throw "No GPU targets specified"
   );
@@ -301,13 +291,6 @@ let
     libcublas
   ];
 
-  # header path ends up missing rocthrust & its deps
-  rocmExtraIncludeFlags = lib.concatMapStringsSep " " (pkg: "-I${lib.getInclude pkg}/include") [
-    rocmPackages.rocthrust
-    rocmPackages.rocprim
-    rocmPackages.hipcub
-  ];
-
   # Some packages are not available on all platforms
   nccl = shouldUsePkg (cudaPackages.nccl or null);
 
@@ -319,24 +302,24 @@ let
 
 in
 
-buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
+buildPythonPackage rec {
   pname = "vllm";
-  version = "0.20.1";
+  version = "0.12.0";
   pyproject = true;
-  disabled = pythonOlder "3.10";
+
+  stdenv = torch.stdenv;
 
   src = fetchFromGitHub {
     owner = "vllm-project";
-    repo = finalAttrs.pname;
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-UbSvaqvXlNk0Tddrz288Kug46DgOpwEnnVWjPWMRFSM=";
+    repo = "vllm";
+    tag = "v${version}";
+    hash = "sha256-ioAgZZbMv99UudaHtb3KQFAdjJv9GqeNDXDAqQOIMN8=";
   };
 
   patches = [
     ./0002-setup.py-nix-support-respect-cmakeFlags.patch
     ./0003-propagate-pythonpath.patch
     ./0005-drop-intel-reqs.patch
-    ./0009-tie-qwen2-vl-language-model-embeddings.patch
   ];
 
   postPatch = ''
@@ -354,7 +337,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     # pythonRelaxDeps does not cover build-system
     substituteInPlace pyproject.toml \
       --replace-fail "torch ==" "torch >=" \
-      --replace-fail "setuptools>=77.0.3,<81.0.0" "setuptools" \
+      --replace-fail "setuptools>=77.0.3,<81.0.0" "setuptools"
 
     # Ignore the python version check because it hard-codes minor versions and
     # lags behind `ray`'s python interpreter support
@@ -363,12 +346,9 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
         'set(PYTHON_SUPPORTED_VERSIONS' \
         'set(PYTHON_SUPPORTED_VERSIONS "${lib.versions.majorMinor python.version}"'
 
-    # Nix's PyTorch does not vendor libgomp under torch.libs like upstream
-    # wheels do, so let the CPU backend find the compiler runtime directly.
-    substituteInPlace cmake/cpu_extension.cmake \
-      --replace-fail \
-        'PATHS ''${VLLM_TORCH_GOMP_SHIM_DIR}' \
-        'PATHS ''${VLLM_TORCH_GOMP_SHIM_DIR} ${lib.getLib stdenv.cc.cc}/lib'
+    # Pass build environment PYTHONPATH to vLLM's Python configuration scripts
+    substituteInPlace CMakeLists.txt \
+      --replace-fail '$PYTHONPATH' '$ENV{PYTHONPATH}'
   '';
 
   nativeBuildInputs = [
@@ -387,18 +367,17 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
 
   build-system = [
     cmake
+    jinja2
     ninja
     packaging
     setuptools
     setuptools-scm
     torch
-    wheel
-    jinja2
   ];
 
   buildInputs =
     lib.optionals cpuSupport [
-      onednn
+      oneDNN
     ]
     ++ lib.optionals (cpuSupport && stdenv.hostPlatform.isLinux) [
       numactl
@@ -419,16 +398,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
         rocprim
         hipsparse
         hipblas
-        rocrand
-        hiprand
-        rocblas
-        miopen-hip
-        hipfft
-        hipcub
-        hipsolver
-        rocsolver
-        hipblaslt
-        rocm-runtime
       ]
     )
     ++ lib.optionals stdenv.cc.isClang [
@@ -438,35 +407,18 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
   dependencies = [
     aioprometheus
     anthropic
-    bitsandbytes
     blake3
     cachetools
     cbor2
-    compressed-tensors
     depyf
-    einops
     fastapi
-    gguf
-    ijson
-    importlib-metadata
     llguidance
     lm-format-enforcer
-    mcp
-    mistral-common
-    model-hosting-container-standards
-    msgspec
-    numba
     numpy
     openai
-    openai-harmony
     opencv-python-headless
-    opentelemetry-api
-    opentelemetry-exporter-otlp
-    opentelemetry-sdk
-    opentelemetry-semantic-conventions-ai
     outlines
     pandas
-    partial-json-parser
     prometheus-fastapi-instrumentator
     py-cpuinfo
     pyarrow
@@ -477,37 +429,43 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     pyzmq
     ray
     sentencepiece
-    setproctitle
     tiktoken
     tokenizers
+    msgspec
+    gguf
+    einops
+    importlib-metadata
+    partial-json-parser
+    compressed-tensors
+    mistral-common
+    model-hosting-container-standards
     torch
-    # vLLM needs Torch's compiler to be present in order to use torch.compile
-    torch.stdenv.cc
     torchaudio
     torchvision
-    transformers
+    transformers_4
     uvicorn
     xformers
     xgrammar
+    numba
+    opentelemetry-sdk
+    opentelemetry-api
+    opentelemetry-exporter-otlp
+    bitsandbytes
+    setproctitle
+    openai-harmony
+    # vLLM needs Torch's compiler to be present in order to use torch.compile
+    torch.stdenv.cc
   ]
   ++ uvicorn.optional-dependencies.standard
   ++ aioprometheus.optional-dependencies.starlette
   ++ lib.optionals stdenv.targetPlatform.isLinux [
-    psutil
     py-libnuma
-    util-linux
+    psutil
   ]
   ++ lib.optionals cudaSupport [
     cupy
-    flashinfer
     nvidia-ml-py
-  ]
-  ++ lib.optionals rocmSupport [
-    rocmPackages.rocminfo
-    amdsmi
-    datasets
-    peft
-    timm
+    flashinfer
   ];
 
   optional-dependencies = {
@@ -542,20 +500,16 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     lib.optionalAttrs cudaSupport {
       VLLM_TARGET_DEVICE = "cuda";
       CUDA_HOME = "${lib.getDev cudaPackages.cuda_nvcc}";
-      TRITON_KERNELS_SRC_DIR = "${lib.getDev triton-kernels}/python/triton_kernels/triton_kernels";
     }
     // lib.optionalAttrs rocmSupport {
       VLLM_TARGET_DEVICE = "rocm";
-      PYTORCH_ROCM_ARCH = gpuTargetString;
-      # vLLM's CMake logic checks `ROCM_PATH` to decide whether HIP/ROCm is available.
-      ROCM_PATH = "${rocmPackages.clr}";
-      TRITON_KERNELS_SRC_DIR = "${lib.getDev triton-kernels}/python/triton_kernels/triton_kernels";
-      HIPFLAGS = rocmExtraIncludeFlags;
-      CXXFLAGS = rocmExtraIncludeFlags;
+      # Otherwise it tries to enumerate host supported ROCM gfx archs, and that is not possible due to sandboxing.
+      PYTORCH_ROCM_ARCH = lib.strings.concatStringsSep ";" rocmPackages.clr.gpuTargets;
+      ROCM_HOME = "${rocmPackages.clr}";
     }
     // lib.optionalAttrs cpuSupport {
       VLLM_TARGET_DEVICE = "cpu";
-      FETCHCONTENT_SOURCE_DIR_ONEDNN = "${onednn.src}";
+      FETCHCONTENT_SOURCE_DIR_ONEDNN = "${oneDNN.src}";
     };
 
   preConfigure = ''
@@ -564,13 +518,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     export MAX_JOBS="$NIX_BUILD_CORES"
   '';
 
-  pythonRelaxDeps = [
-    "llguidance"
-    "lark"
-    "setuptools"
-    "numba"
-    "torch"
-  ];
+  pythonRelaxDeps = true;
 
   pythonImportsCheck = [ "vllm" ];
 
@@ -583,16 +531,14 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
 
   meta = {
     description = "High-throughput and memory-efficient inference and serving engine for LLMs";
-    changelog = "https://github.com/vllm-project/vllm/releases/tag/${finalAttrs.src.tag}";
+    changelog = "https://github.com/vllm-project/vllm/releases/tag/v${version}";
     homepage = "https://github.com/vllm-project/vllm";
     license = lib.licenses.asl20;
     maintainers = with lib.maintainers; [
       happysalada
       lach
       daniel-fahey
-      LunNova # esp. for ROCm
     ];
-    mainProgram = "vllm";
     badPlatforms = [
       # CMake Error at cmake/cpu_extension.cmake:188 (message):
       #   vLLM CPU backend requires AVX512, AVX2, Power9+ ISA, S390X ISA, ARMv8 or
@@ -604,12 +550,5 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
       # find_isa
       "x86_64-darwin"
     ];
-    pythonVersions = [
-      "3.10"
-      "3.11"
-      "3.12"
-      "3.13"
-      "3.14"
-    ];
   };
-})
+}

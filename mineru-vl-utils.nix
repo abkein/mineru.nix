@@ -15,7 +15,7 @@
   # optional dependencies
   # transformers
   torch,
-  transformers,
+  transformers_4,
   accelerate,
   torchvision,
 
@@ -63,7 +63,7 @@ buildPythonPackage (finalAttrs: {
   optional-dependencies = {
     transformers = [
       torch
-      transformers
+      transformers_4
       accelerate
       torchvision
     ];
