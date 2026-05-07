@@ -1,3 +1,14 @@
+# Package: vllm
+
+## Stage 1.
+
+For each package dependency <pkg> specified in [mineru.nix](mineru-pkg/mineru.nix) :
+1. Look into [mineru](mineru) repository and check its required version (`pyproject.toml`, `setup.py`, `requirements-*.txt`, etc.). If version is not specified, then omit following steps.
+2. Check the package version in nixpkgs.
+3. If the nixpkgs version doesn't satisfy the requirement, add it into the table in [missing-dependencies.md](mineru-pkg/missing-dependencies.md)
+
+## Stage 2.
+
 
 Search for a package in nixpkgs using `nix search nixpkgs <pkg-name>`.
 Note, that if looking for a Python package with package set, the package set should include both major and minor Python version, e.g. `python313Packages.transformers`, not `python3Packages.transformers`.

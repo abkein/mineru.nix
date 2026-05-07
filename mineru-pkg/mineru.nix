@@ -79,7 +79,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "mineru";
-  version = "3.1.7";
+  version = "3.1.8";
   pyproject = true;
   disable = pythonOlder "3.10";
 
@@ -87,7 +87,7 @@ buildPythonPackage (finalAttrs: {
     owner = "opendatalab";
     repo = finalAttrs.pname;
     rev = "mineru-${finalAttrs.version}-released";
-    hash = "sha256-0167RTUI/ITW+zryVPHJWczr574GDLpL9/uZDdWdTDU=";
+    hash = "sha256-Eo9Fuft+LV3xz3gk2RPLPqswR+BIi+RFhNMscrJLDgs=";
   };
 
   patches = [
