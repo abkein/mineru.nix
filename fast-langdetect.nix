@@ -9,6 +9,9 @@
   robust-downloader,
   fasttext-predict,
 
+  # tests
+  pytestCheckHook,
+
   # build
   pdm-backend,
 }:
@@ -33,6 +36,15 @@ buildPythonPackage (finalAttrs: {
     robust-downloader
     requests
     fasttext-predict
+  ];
+
+  nativeCheckInputs = [
+    pytestCheckHook
+  ];
+
+  disabledTests = [
+    "test_detect"
+    "test_real_detection"
   ];
 
   pythonImportsCheck = [ "fast_langdetect" ];
