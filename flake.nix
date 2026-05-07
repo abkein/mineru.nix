@@ -87,8 +87,9 @@
             with pkgs.python3Packages;
             [
               mineru
+              mistral-common
             ]
-            ++ mineru.optional-dependencies.all;
+            ++ mineru.optional-dependencies.all ++ mistral-common.optional-dependencies.all;
         };
 
         apps = with pkgs.python3Packages; {

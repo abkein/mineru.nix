@@ -9,31 +9,46 @@
   wheel,
 
   # dependencies
-  jsonschema,
-  numpy,
-  opencv-python-headless,
-  pillow,
   pydantic,
-  pydantic-extra-types,
-  requests,
-  sentencepiece,
-  tiktoken,
+  jsonschema,
   typing-extensions,
+  tiktoken,
+  pillow,
+  requests,
+  numpy,
+  pydantic-extra-types,
+
+  # optional dependencies
+  # opencv
+  opencv-python-headless,
+
+  # sentencepiece
+  sentencepiece,
+
+  # soundfile
+  soundfile,
+
+  # soxr
+  soxr,
+
+  # guidance
   llguidance,
   jinja2,
+
+  # hf-hub
+  huggingface-hub,
+
+  # server
+  click,
+  fastapi,
+  pydantic-settings,
   uvloop,
 
   # tests
-  click,
-  fastapi,
-  huggingface-hub,
-  openai,
-  pycountry,
-  pydantic-settings,
   pytestCheckHook,
-  soundfile,
-  soxr,
+  openai,
   uvicorn,
+  # pycountry,
 }:
 
 buildPythonPackage (finalAttrs: {
@@ -55,16 +70,14 @@ buildPythonPackage (finalAttrs: {
   ];
 
   dependencies = [
-    jsonschema
-    numpy
-    opencv-python-headless
-    pillow
     pydantic
-    pydantic-extra-types
-    requests
-    sentencepiece
-    tiktoken
+    jsonschema
     typing-extensions
+    tiktoken
+    pillow
+    requests
+    numpy
+    pydantic-extra-types
   ]
   ++ pydantic-extra-types.optional-dependencies.pycountry;
 
@@ -125,30 +138,36 @@ buildPythonPackage (finalAttrs: {
   pythonImportsCheck = [ "mistral_common" ];
 
   nativeCheckInputs = [
+    pytestCheckHook
+    openai
+    uvicorn
+
+    # opencv
+    opencv-python-headless
+
+    # sentencepiece
+    sentencepiece
+
+    # soundfile
+    soundfile
+
+    # soxr
+    soxr
+
+    # guidance
+    llguidance
+    jinja2
+
+    # hf-hub
+    huggingface-hub
+
+    # server
     click
     fastapi
-    huggingface-hub
-    openai
-    pycountry
     pydantic-settings
-    pytestCheckHook
-    soundfile
-    soxr
-    uvicorn
-  ];
-
-  disabledTests = [
-    # Require internet
-    "test_download_gated_image"
-    "test_image_encoder_formats"
-    "test_image_processing"
-
-    # AssertionError: Regex pattern did not match.
-    "test_from_url"
-
-    # AssertionError, Extra items in the right set
-    "test_openai_chat_fields"
-  ];
+    uvloop
+  ]
+  ++ pydantic-extra-types.optional-dependencies.pycountry;
 
   meta = {
     description = "Tools to help you work with Mistral models";

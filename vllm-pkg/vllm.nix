@@ -4,6 +4,7 @@
   python,
   buildPythonPackage,
   fetchFromGitHub,
+  pythonOlder,
   fetchpatch,
   symlinkJoin,
   autoAddDriverRunpath,
@@ -19,6 +20,7 @@
   packaging,
   setuptools,
   setuptools-scm,
+  wheel,
 
   # buildInputs
   onednn,
@@ -85,6 +87,7 @@
   # linux-only
   psutil,
   py-libnuma,
+  util-linux,
   # cuda-only
   cupy,
   flashinfer,
@@ -335,22 +338,24 @@ in
 
 buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
   pname = "vllm";
-  version = "0.16.0";
+  version = "0.20.1";
   pyproject = true;
+  disabled = pythonOlder "3.10";
 
   src = fetchFromGitHub {
     owner = "vllm-project";
     repo = finalAttrs.pname;
     tag = "v${finalAttrs.version}";
-    hash = "sha256-7E67xVRlKmm+Hbp5nphhwH8SQC9LpCFNBfF2ZAOt79k=";
+    hash = "sha256-UbSvaqvXlNk0Tddrz288Kug46DgOpwEnnVWjPWMRFSM=";
   };
 
   patches = [
     ./0002-setup.py-nix-support-respect-cmakeFlags.patch
     ./0003-propagate-pythonpath.patch
     ./0005-drop-intel-reqs.patch
-    ./0006-drop-rocm-extra-reqs.patch
-    ./0007-fix-cpu-l2-cache-size-with-torch-2-11.patch
+    # ./0006-drop-rocm-extra-reqs.patch
+    # ./0007-fix-cpu-l2-cache-size-with-torch-2-11.patch
+    # ./0008-fix-cpu-amx-capability-with-torch-2-11.patch
   ];
 
   postPatch = ''
@@ -369,7 +374,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     substituteInPlace pyproject.toml \
       --replace-fail "torch ==" "torch >=" \
       --replace-fail "setuptools>=77.0.3,<81.0.0" "setuptools" \
-      --replace-fail "grpcio-tools==1.78.0" "grpcio"
+      # --replace-fail "grpcio-tools==1.78.0" "grpcio"
 
     # Ignore the python version check because it hard-codes minor versions and
     # lags behind `ray`'s python interpreter support
@@ -395,13 +400,14 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
 
   build-system = [
     cmake
-    grpcio-tools
-    jinja2
     ninja
     packaging
     setuptools
     setuptools-scm
     torch
+    wheel
+    jinja2
+    # grpcio-tools
   ];
 
   buildInputs =
@@ -504,6 +510,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
   ++ lib.optionals stdenv.targetPlatform.isLinux [
     psutil
     py-libnuma
+    util-linux
   ]
   ++ lib.optionals cudaSupport [
     cupy
@@ -594,6 +601,7 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
       daniel-fahey
       LunNova # esp. for ROCm
     ];
+    mainProgram = "vllm";
     badPlatforms = [
       # CMake Error at cmake/cpu_extension.cmake:188 (message):
       #   vLLM CPU backend requires AVX512, AVX2, Power9+ ISA, S390X ISA, ARMv8 or
@@ -604,6 +612,13 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
       # find_isa Function invoked with incorrect arguments for function named:
       # find_isa
       "x86_64-darwin"
+    ];
+    pythonVersions = [
+      "3.10"
+      "3.11"
+      "3.12"
+      "3.13"
+      "3.14"
     ];
   };
 })
