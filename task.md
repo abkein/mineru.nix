@@ -1,19 +1,19 @@
-# Package: vllm
+# Package: mineru-vl-utils
 
 ## Stage 1.
 
-For each package dependency <pkg> specified in [vllm.nix](vllm-pkg/vllm.nix):
-1. Look into [vllm](vllm) repository and check <pkg> required version (`pyproject.toml`, `setup.py`, `requirements-*.txt`, etc.). If version is not specified, then omit following steps.
+For each package dependency <pkg> specified in [mineru-vl-utils.nix](mineru-vl-utils-pkg/mineru-vl-utils.nix):
+1. Look into [mineru-vl-utils](mineru-vl-utils) repository and check <pkg> required version (`pyproject.toml`, `setup.py`, `requirements-*.txt`, etc.). If version is not specified, then omit following steps.
 2. Check the <pkg> version in nixpkgs, e.g. `nix search nixpkgs <pkg>`.
    Note, that if looking for a Python package with package set, the package set should include both major and minor Python version, e.g. `python313Packages.transformers`, not `python3Packages.transformers`.
 3. Check the <pkg> version in local overlay (see [local-packages.md](local-packages.md)).
-4. If in nixpkgs there is another major version that satisfies requirements, correct [vllm.nix](vllm-pkg/vllm.nix) expression itself.
+4. If in nixpkgs there is another major version that satisfies requirements, correct [mineru-vl-utils.nix](mineru-vl-utils-pkg/mineru-vl-utils.nix) expression itself.
    For example, it could require `transformers<5.0.0`, while in nixpkgs there are `transformers-5.5.4` and `transformers_4-4.57.6`.
-5. If the nixpkgs version doesn't satisfy the requirement, add <pkg> into the table in [missing-dependencies.md](vllm-pkg/missing-dependencies.md). Even if local satisfies.
+5. If the nixpkgs version doesn't satisfy the requirement, add <pkg> into the table in [missing-dependencies.md](mineru-vl-utils-pkg/missing-dependencies.md). Even if local satisfies.
 
 `missing-dependencies.md` template:
 ```
-# Missing dependencies: vllm
+# Missing dependencies: mineru-vl-utils
 
 "Local version": `x.y.z`, `missing`.
 "nixpkgs version": `x.y.z`, `missing`.
@@ -29,7 +29,7 @@ For each package dependency <pkg> specified in [vllm.nix](vllm-pkg/vllm.nix):
 
 ## Stage 2.
 
-For each package <pkg> from [missing-dependencies.md](vllm-pkg/missing-dependencies.md), that satisfies all criteria:
+For each package <pkg> from [missing-dependencies.md](mineru-vl-utils-pkg/missing-dependencies.md), that satisfies all criteria:
 - "Ignore?" is empty
 - "nixpkgs version" != `missing`
 - "Version match" == `higher`
