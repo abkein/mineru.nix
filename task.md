@@ -48,6 +48,6 @@ Approximate plan is:
 4. Create a folder here `<pkg>-pkg` and copy into it all the related files of <pkg> from local copy of nixpkgs.
 5. Add <pkg> to [local-packages.md](local-packages.md).
 6. Add <pkg> to overlay in [flake.nix](flake.nix).
-7. Bring the tree state back to HEAD: `git --git-dir=/home/kein/repos/nixpkgs/.git checkout --force -q origin`.
+7. Bring the tree state back to HEAD: `git --git-dir=/home/kein/repos/nixpkgs/.git checkout --force -q master`.
 
 P.S.: don't care about unstaged changes in [nixpkgs](/home/kein/repos/nixpkgs) if there are.
