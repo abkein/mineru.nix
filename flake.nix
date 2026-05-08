@@ -24,13 +24,16 @@
               callPackage = pySelf.callPackage;
             in
             {
+              pypdfium2 = callPackage ./pypdfium2-pkg/default.nix { };
               pdftext = callPackage ./pdftext-pkg/pdftext.nix { };
               robust-downloader = callPackage ./robust-downloader-pkg/robust-downloader.nix { };
               fasttext-predict = callPackage ./fasttext-predict-pkg/fasttext-predict.nix { };
               fast-langdetect = callPackage ./fast-langdetect-pkg/fast-langdetect.nix { };
               qwen-vl-utils = callPackage ./qwen-vl-utils-pkg/qwen-vl-utils.nix { };
               decord = callPackage ./decord-pkg/decord-py.nix { };
-              mineru-vl-utils = callPackage ./mineru-vl-utils-pkg/mineru-vl-utils.nix { };
+              mineru-vl-utils = callPackage ./mineru-vl-utils-pkg/mineru-vl-utils.nix {
+                accelerate = pySelf.accelerate_0;
+              };
               mistral-common = callPackage ./mistral-common-pkg/mistral-common.nix { };
               mlx = callPackage ./mlx-pkg/mlx.nix { };
               mlx-vlm = callPackage ./mlx-vlm-pkg/mlx-vlm.nix { };
@@ -38,14 +41,29 @@
               gradio = callPackage ./gradio-pkg/gradio.nix { };
               anthropic = callPackage ./anthropic-pkg { };
               llguidance = callPackage ./llguidance-pkg { };
-              transformers_4 = (pySuper.transformers_4.override {
+              tokenizers_0 = pySuper.tokenizers.override {
                 huggingface-hub = pySuper.huggingface-hub_0;
-              }).overridePythonAttrs (_: {
-                catchConflicts = false;
-              });
-              vllm = callPackage ./vllm-pkg/vllm.nix { };
-              opentelemetry-semantic-conventions-ai = callPackage ./opentelemetry-semantic-conventions-ai-pkg/opentelemetry-semantic-conventions-ai.nix { };
-              mineru = callPackage ./mineru-pkg/mineru.nix {};
+              };
+              accelerate_0 = pySuper.accelerate.override {
+                huggingface-hub = pySuper.huggingface-hub_0;
+              };
+              transformers_4 =
+                (pySuper.transformers_4.override {
+                  huggingface-hub = pySuper.huggingface-hub_0;
+                  tokenizers = pySelf.tokenizers_0;
+                }).overridePythonAttrs
+                  (_: {
+                    catchConflicts = false;
+                  });
+              vllm = callPackage ./vllm-pkg/vllm.nix {
+                tokenizers = pySelf.tokenizers_0;
+              };
+              opentelemetry-semantic-conventions-ai =
+                callPackage ./opentelemetry-semantic-conventions-ai-pkg/opentelemetry-semantic-conventions-ai.nix
+                  { };
+              mineru = callPackage ./mineru-pkg/mineru.nix {
+                accelerate = pySelf.accelerate_0;
+              };
             }
           );
 
@@ -68,24 +86,31 @@
         packages = with pkgs.python3Packages; {
           default = mineru;
           mineru = mineru;
-          pdftext = pdftext;
-          robust-downloader = robust-downloader;
-          fasttext-predict = fasttext-predict;
-          fast-langdetect = fast-langdetect;
-          qwen-vl-utils = qwen-vl-utils;
-          decord-cpp = pkgs.decord-cpp;
-          decord = decord;
-          mineru-vl-utils = mineru-vl-utils;
-          mlx = mlx;
-          mlx-vlm = mlx-vlm;
-          gradio = gradio;
-          gradio-client = gradio-client;
-          anthropic = anthropic;
-          llguidance = llguidance;
-          vllm = vllm;
-          mistral-common = mistral-common;
-          opentelemetry-semantic-conventions-ai = opentelemetry-semantic-conventions-ai;
-          oneDNN = pkgs.oneDNN;
+          mineru-all = pkgs.symlinkJoin {
+            name = "mineru-all";
+            paths = [
+              mineru
+            ]
+            ++ mineru.optional-dependencies.all;
+          };
+          # pdftext = pdftext;
+          # robust-downloader = robust-downloader;
+          # fasttext-predict = fasttext-predict;
+          # fast-langdetect = fast-langdetect;
+          # qwen-vl-utils = qwen-vl-utils;
+          # decord-cpp = pkgs.decord-cpp;
+          # decord = decord;
+          # mineru-vl-utils = mineru-vl-utils;
+          # mlx = mlx;
+          # mlx-vlm = mlx-vlm;
+          # gradio = gradio;
+          # gradio-client = gradio-client;
+          # anthropic = anthropic;
+          # llguidance = llguidance;
+          # vllm = vllm;
+          # mistral-common = mistral-common;
+          # opentelemetry-semantic-conventions-ai = opentelemetry-semantic-conventions-ai;
+          # oneDNN = pkgs.oneDNN;
         };
 
         devShells.default = pkgs.mkShell {

@@ -17,4 +17,4 @@
 | vllm            |         | 0.11.2        | 0.16.0          | 0.10.1.1             | <0.12                | yes           | no             | copied from nixpkgs commit `46fb62a89aaa`                                      |
 | mlx-vlm         |         | 0.3.9         | 0.4.4           | 0.3.3                | <0.4                 | yes           | no             | copied from nixpkgs commit `57b0d543a25d`                                      |
 | mlx             |         | 0.31.1        | 0.31.2          |                      | <=0.31.1             | yes           | no             | copied from nixpkgs commit `e195735749ce`                                      |
-| gradio          |         | 6.8.0         | 6.9.0           | 5.49.1               | <6.9.0               | yes           | no             | copied from nixpkgs commit `2236517ed2c4`; includes `gradio-client` 2.0.1      |
+| gradio          |         | 6.8.0         | 6.9.0           | 5.49.1               | <6.9.0               | yes           | no             | copied from nixpkgs commit `2236517ed2c4`; gradio-client backported to 2.2.0   |

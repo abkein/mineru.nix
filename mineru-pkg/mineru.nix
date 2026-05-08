@@ -90,9 +90,10 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-Eo9Fuft+LV3xz3gk2RPLPqswR+BIi+RFhNMscrJLDgs=";
   };
 
-  # patches = [
-  #   ./0001-fix-mineru-vllm-cpu-defaults.patch
-  # ];
+  patches = [
+    # ./0001-fix-mineru-vllm-cpu-defaults.patch
+    # ./0002-fix-pdfimage-bounds-with-pypdfium2-5.patch
+  ];
 
   build-system = [
     setuptools
