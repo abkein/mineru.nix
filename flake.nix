@@ -17,6 +17,7 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
+        rocmGpuTargets = [ "gfx1103" ];
         overlay = self: super: {
           python3Packages = super.python3Packages.overrideScope (
             pySelf: pySuper:
@@ -24,6 +25,12 @@
               callPackage = pySelf.callPackage;
             in
             {
+              bitsandbytes = pySuper.bitsandbytes.override {
+                rocmGpuTargets = rocmGpuTargets;
+              };
+              torch = pySuper.torch.override {
+                gpuTargets = rocmGpuTargets;
+              };
               pypdfium2 = callPackage ./pypdfium2-pkg/default.nix { };
               pdftext = callPackage ./pdftext-pkg/pdftext.nix { };
               robust-downloader = callPackage ./robust-downloader-pkg/robust-downloader.nix { };
@@ -57,6 +64,7 @@
                   });
               vllm = callPackage ./vllm-pkg/vllm.nix {
                 tokenizers = pySelf.tokenizers_0;
+                gpuTargets = rocmGpuTargets;
               };
               opentelemetry-semantic-conventions-ai =
                 callPackage ./opentelemetry-semantic-conventions-ai-pkg/opentelemetry-semantic-conventions-ai.nix
@@ -76,6 +84,7 @@
           overlays = [ overlay ];
           config = {
             allowUnfree = true;
+            rocmSupport = true;
             problems.handlers = {
               transformers.broken = "warn";
             };

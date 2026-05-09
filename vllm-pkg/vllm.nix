@@ -102,6 +102,12 @@ let
   shouldUsePkg =
     pkg: if pkg != null && lib.meta.availableOn stdenv.hostPlatform pkg then pkg else null;
 
+  rocmGpuTargets =
+    if gpuTargets != [ ] then
+      gpuTargets
+    else
+      rocmPackages.clr.localGpuTargets or rocmPackages.clr.gpuTargets;
+
   # see CMakeLists.txt, grepping for CUTLASS_REVISION
   # https://github.com/vllm-project/vllm/blob/v${version}/CMakeLists.txt
   cutlass = fetchFromGitHub {
@@ -274,7 +280,7 @@ let
     else if cudaSupport then
       gpuArchWarner supportedCudaCapabilities unsupportedCudaCapabilities
     else if rocmSupport then
-      rocmPackages.clr.gpuTargets
+      rocmPackages.clr.localGpuTargets or rocmPackages.clr.gpuTargets
     else
       throw "No GPU targets specified"
   );
@@ -348,6 +354,38 @@ in
     # Pass build environment PYTHONPATH to vLLM's Python configuration scripts
     substituteInPlace CMakeLists.txt \
       --replace-fail '$PYTHONPATH' '$ENV{PYTHONPATH}'
+  ''
+  + lib.optionalString rocmSupport ''
+        substituteInPlace CMakeLists.txt \
+          --replace-fail \
+            'set(HIP_SUPPORTED_ARCHS "gfx906;gfx908;gfx90a;gfx942;gfx950;gfx1030;gfx1100;gfx1101;gfx1200;gfx1201;gfx1150;gfx1151")' \
+            'set(HIP_SUPPORTED_ARCHS "${
+              lib.strings.concatStringsSep ";" (
+                lib.lists.unique (
+                  [
+                    "gfx906"
+                    "gfx908"
+                    "gfx90a"
+                    "gfx942"
+                    "gfx950"
+                    "gfx1030"
+                    "gfx1100"
+                    "gfx1101"
+                    "gfx1200"
+                    "gfx1201"
+                    "gfx1150"
+                    "gfx1151"
+                  ]
+                  ++ rocmGpuTargets
+                )
+              )
+            }")'
+
+        substituteInPlace CMakeLists.txt \
+          --replace-fail \
+            'include(''${CMAKE_CURRENT_LIST_DIR}/cmake/utils.cmake)' \
+            'include(''${CMAKE_CURRENT_LIST_DIR}/cmake/utils.cmake)
+    include_directories(SYSTEM ${rocmPackages.rocthrust}/include ${rocmPackages.rocprim}/include ${rocmPackages.hipcub}/include)'
   '';
 
   nativeBuildInputs = [
@@ -393,10 +431,21 @@ in
       with rocmPackages;
       [
         clr
+        rocm-comgr
+        rocrand
+        hiprand
+        rocblas
+        miopen
+        hipfft
+        hipcub
         rocthrust
         rocprim
         hipsparse
         hipblas
+        hipsolver
+        rocsolver
+        hipblaslt
+        rccl
       ]
     )
     ++ lib.optionals stdenv.cc.isClang [
@@ -503,8 +552,9 @@ in
     // lib.optionalAttrs rocmSupport {
       VLLM_TARGET_DEVICE = "rocm";
       # Otherwise it tries to enumerate host supported ROCM gfx archs, and that is not possible due to sandboxing.
-      PYTORCH_ROCM_ARCH = lib.strings.concatStringsSep ";" rocmPackages.clr.gpuTargets;
+      PYTORCH_ROCM_ARCH = lib.strings.concatStringsSep ";" rocmGpuTargets;
       ROCM_HOME = "${rocmPackages.clr}";
+      ROCM_PATH = "${rocmPackages.clr}";
     }
     // lib.optionalAttrs cpuSupport {
       VLLM_TARGET_DEVICE = "cpu";
@@ -518,6 +568,14 @@ in
   '';
 
   pythonRelaxDeps = true;
+  pythonRemoveDeps = [
+    "conch-triton-kernels"
+    "peft"
+    "pytest-asyncio"
+    "runai-model-streamer"
+    "tensorizer"
+    "timm"
+  ];
   catchConflicts = false;
 
   pythonImportsCheck = [ "vllm" ];
