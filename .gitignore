@@ -5,6 +5,7 @@ missing-nix-deps.md
 python.md
 *.pdf
 *.log
+mineru.json
 
 result
 testout

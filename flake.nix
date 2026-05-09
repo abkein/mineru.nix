@@ -131,7 +131,7 @@
             ++ mineru.optional-dependencies.all;
           env = {
             MINERU_MODEL_SOURCE = "local";
-            MINERU_TOOLS_CONFIG_JSON = "/home/kein/mineru.json";
+            MINERU_TOOLS_CONFIG_JSON = "/home/kein/repos/mineru/mineru.json";
             MINERU_FORMULA_ENABLE = "true";
             MINERU_FORMULA_CH_SUPPORT = "true";
             MINERU_TABLE_ENABLE = "true";
