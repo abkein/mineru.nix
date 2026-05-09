@@ -120,10 +120,20 @@
               mineru
             ]
             ++ mineru.optional-dependencies.all;
-          shellHook = ''
-            export VLLM_CPU_KVCACHE_SPACE=40
-            export VLLM_CPU_NUM_OF_RESERVED_CPU=2
-          '';
+          env = {
+            MINERU_MODEL_SOURCE = "local";
+            MINERU_TOOLS_CONFIG_JSON = "/home/kein/mineru.json";
+            MINERU_FORMULA_ENABLE = "true";
+            MINERU_FORMULA_CH_SUPPORT = "true";
+            MINERU_TABLE_ENABLE = "true";
+            MINERU_TABLE_MERGE_ENABLE = "true";
+            MINERU_API_ENABLE_FASTAPI_DOCS = "true";
+            MINERU_API_OUTPUT_ROOT = "/home/kein/repos/pdfextracts";
+          };
+          # shellHook = ''
+          #   # export VLLM_CPU_KVCACHE_SPACE=40
+          #   # export VLLM_CPU_NUM_OF_RESERVED_CPU=2
+          # '';
         };
 
         apps = with pkgs.python3Packages; {
