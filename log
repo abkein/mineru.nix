@@ -1,0 +1,300 @@
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842] EngineCore failed to start.
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842] Traceback (most recent call last):
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 833, in run_engine_core
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     engine_core = EngineCoreProc(*args, **kwargs)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 606, in __init__
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     super().__init__(
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         vllm_config, executor_class, log_stats, executor_fail_callback
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     )
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 109, in __init__
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     num_gpu_blocks, num_cpu_blocks, kv_cache_config = self._initialize_kv_caches(
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         vllm_config
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         ^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     )
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 247, in _initialize_kv_caches
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.model_executor.initialize_from_config(kv_cache_configs)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/executor/abstract.py", line 115, in initialize_from_config
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.collective_rpc("initialize_from_config", args=(kv_cache_configs,))
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/executor/uniproc_executor.py", line 75, in collective_rpc
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/serial_utils.py", line 479, in run_method
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     return func(*args, **kwargs)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/worker_base.py", line 319, in initialize_from_config
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.worker.initialize_from_config(kv_cache_config)  # type: ignore
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/gpu_worker.py", line 404, in initialize_from_config
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.model_runner.initialize_kv_cache(kv_cache_config)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/gpu_model_runner.py", line 5003, in initialize_kv_cache
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.initialize_metadata_builders(kv_cache_config, kernel_block_sizes)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/gpu_model_runner.py", line 4404, in initialize_metadata_builders
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     attn_group.create_metadata_builders(
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         self.vllm_config,
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         ^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ...<6 lines>...
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         else 2,
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         ^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     )
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/utils.py", line 160, in create_metadata_builders
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.backend.get_builder_cls()(
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         kv_cache_spec_builder,
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         ^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ...<2 lines>...
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         device,
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]         ^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     )
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     ^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/attention/backends/cpu_attn.py", line 140, in __init__
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     self.isa = _get_attn_isa(self.dtype, self.block_size)
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/attention/backends/cpu_attn.py", line 490, in _get_attn_isa
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]     supports_amx = torch._C._cpu._is_amx_tile_supported()
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) ERROR 05-08 10:55:16 [core.py:842] AttributeError: module 'torch._C._cpu' has no attribute '_is_amx_tile_supported'
+(EngineCore_DP0 pid=688982) Process EngineCore_DP0:
+(EngineCore_DP0 pid=688982) Traceback (most recent call last):
+(EngineCore_DP0 pid=688982)   File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/multiprocessing/process.py", line 313, in _bootstrap
+(EngineCore_DP0 pid=688982)     self.run()
+(EngineCore_DP0 pid=688982)     ~~~~~~~~^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/multiprocessing/process.py", line 108, in run
+(EngineCore_DP0 pid=688982)     self._target(*self._args, **self._kwargs)
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 846, in run_engine_core
+(EngineCore_DP0 pid=688982)     raise e
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 833, in run_engine_core
+(EngineCore_DP0 pid=688982)     engine_core = EngineCoreProc(*args, **kwargs)
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 606, in __init__
+(EngineCore_DP0 pid=688982)     super().__init__(
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982)         vllm_config, executor_class, log_stats, executor_fail_callback
+(EngineCore_DP0 pid=688982)         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)     )
+(EngineCore_DP0 pid=688982)     ^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 109, in __init__
+(EngineCore_DP0 pid=688982)     num_gpu_blocks, num_cpu_blocks, kv_cache_config = self._initialize_kv_caches(
+(EngineCore_DP0 pid=688982)                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982)         vllm_config
+(EngineCore_DP0 pid=688982)         ^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)     )
+(EngineCore_DP0 pid=688982)     ^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core.py", line 247, in _initialize_kv_caches
+(EngineCore_DP0 pid=688982)     self.model_executor.initialize_from_config(kv_cache_configs)
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/executor/abstract.py", line 115, in initialize_from_config
+(EngineCore_DP0 pid=688982)     self.collective_rpc("initialize_from_config", args=(kv_cache_configs,))
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/executor/uniproc_executor.py", line 75, in collective_rpc
+(EngineCore_DP0 pid=688982)     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/serial_utils.py", line 479, in run_method
+(EngineCore_DP0 pid=688982)     return func(*args, **kwargs)
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/worker_base.py", line 319, in initialize_from_config
+(EngineCore_DP0 pid=688982)     self.worker.initialize_from_config(kv_cache_config)  # type: ignore
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/gpu_worker.py", line 404, in initialize_from_config
+(EngineCore_DP0 pid=688982)     self.model_runner.initialize_kv_cache(kv_cache_config)
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/gpu_model_runner.py", line 5003, in initialize_kv_cache
+(EngineCore_DP0 pid=688982)     self.initialize_metadata_builders(kv_cache_config, kernel_block_sizes)
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/gpu_model_runner.py", line 4404, in initialize_metadata_builders
+(EngineCore_DP0 pid=688982)     attn_group.create_metadata_builders(
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982)         self.vllm_config,
+(EngineCore_DP0 pid=688982)         ^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)     ...<6 lines>...
+(EngineCore_DP0 pid=688982)         else 2,
+(EngineCore_DP0 pid=688982)         ^^^^^^^
+(EngineCore_DP0 pid=688982)     )
+(EngineCore_DP0 pid=688982)     ^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/worker/utils.py", line 160, in create_metadata_builders
+(EngineCore_DP0 pid=688982)     self.backend.get_builder_cls()(
+(EngineCore_DP0 pid=688982)     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+(EngineCore_DP0 pid=688982)         kv_cache_spec_builder,
+(EngineCore_DP0 pid=688982)         ^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)     ...<2 lines>...
+(EngineCore_DP0 pid=688982)         device,
+(EngineCore_DP0 pid=688982)         ^^^^^^^
+(EngineCore_DP0 pid=688982)     )
+(EngineCore_DP0 pid=688982)     ^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/attention/backends/cpu_attn.py", line 140, in __init__
+(EngineCore_DP0 pid=688982)     self.isa = _get_attn_isa(self.dtype, self.block_size)
+(EngineCore_DP0 pid=688982)                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982)   File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/attention/backends/cpu_attn.py", line 490, in _get_attn_isa
+(EngineCore_DP0 pid=688982)     supports_amx = torch._C._cpu._is_amx_tile_supported()
+(EngineCore_DP0 pid=688982)                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore_DP0 pid=688982) AttributeError: module 'torch._C._cpu' has no attribute '_is_amx_tile_supported'
+2026-05-08 10:55:18.214 | ERROR    | __main__:_process_task:1330 - Async task failed: ada2bfbd-1840-49db-b78e-be3ec1451e47
+Traceback (most recent call last):
+
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/fast_api.py", line 1650, in <module>
+    main()
+    └ <Command main>
+
+  File "/nix/store/77p6rnrhbc14aaw7iwf6d7vxl89qa9kj-python3.13-click-8.3.1/lib/python3.13/site-packages/click/core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           │    │     │       └ {}
+           │    │     └ ()
+           │    └ <function Command.main at 0x7ffff60960c0>
+           └ <Command main>
+
+  File "/nix/store/77p6rnrhbc14aaw7iwf6d7vxl89qa9kj-python3.13-click-8.3.1/lib/python3.13/site-packages/click/core.py", line 1406, in main
+    rv = self.invoke(ctx)
+         │    │      └ <click.core.Context object at 0x7ffe9f5bee40>
+         │    └ <function Command.invoke at 0x7ffff6095da0>
+         └ <Command main>
+
+  File "/nix/store/77p6rnrhbc14aaw7iwf6d7vxl89qa9kj-python3.13-click-8.3.1/lib/python3.13/site-packages/click/core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           │   │      │    │           │   └ {'host': '127.0.0.1', 'port': 51871, 'reload': False, 'allow_public_http_client': False, 'enable_vlm_preload': False}
+           │   │      │    │           └ <click.core.Context object at 0x7ffe9f5bee40>
+           │   │      │    └ <function main at 0x7ffe9f4b0900>
+           │   │      └ <Command main>
+           │   └ <function Context.invoke at 0x7ffff6094fe0>
+           └ <click.core.Context object at 0x7ffe9f5bee40>
+
+  File "/nix/store/77p6rnrhbc14aaw7iwf6d7vxl89qa9kj-python3.13-click-8.3.1/lib/python3.13/site-packages/click/core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           │         │       └ {'host': '127.0.0.1', 'port': 51871, 'reload': False, 'allow_public_http_client': False, 'enable_vlm_preload': False}
+           │         └ ()
+           └ <function main at 0x7ffe9f4b0900>
+
+  File "/nix/store/77p6rnrhbc14aaw7iwf6d7vxl89qa9kj-python3.13-click-8.3.1/lib/python3.13/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+           │ │                       │       └ {'host': '127.0.0.1', 'port': 51871, 'reload': False, 'allow_public_http_client': False, 'enable_vlm_preload': False}
+           │ │                       └ ()
+           │ └ <function get_current_context at 0x7ffff604ade0>
+           └ <function main at 0x7ffe9f4b0c20>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/fast_api.py", line 1646, in main
+    server.run()
+    │      └ <function Server.run at 0x7ffff5f47e20>
+    └ <uvicorn.server.Server object at 0x7ffe9f5bf620>
+
+  File "/nix/store/4dfqs545z25rzsvwpsxzk4s0cxwpl0wb-python3.13-uvicorn-0.40.0/lib/python3.13/site-packages/uvicorn/server.py", line 67, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+           │           │    │             │                      │    │      └ <function Config.get_loop_factory at 0x7ffff5f1d580>
+           │           │    │             │                      │    └ <uvicorn.config.Config object at 0x7ffe9f5bf0e0>
+           │           │    │             │                      └ <uvicorn.server.Server object at 0x7ffe9f5bf620>
+           │           │    │             └ None
+           │           │    └ <function Server.serve at 0x7ffff5f47ec0>
+           │           └ <uvicorn.server.Server object at 0x7ffe9f5bf620>
+           └ <function run at 0x7ffff6f568e0>
+
+  File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           │      │   └ <coroutine object Server.serve at 0x7ffe9f4af300>
+           │      └ <function Runner.run at 0x7ffff623f7e0>
+           └ <asyncio.runners.Runner object at 0x7ffe9f5bfcb0>
+  File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           │    │     │                  └ <Task pending name='Task-1' coro=<Server.serve() running at /nix/store/4dfqs545z25rzsvwpsxzk4s0cxwpl0wb-python3.13-uvicorn-0....
+           │    │     └ <cyfunction Loop.run_until_complete at 0x7ffe9e17db20>
+           │    └ <uvloop.Loop running=True closed=False debug=False>
+           └ <asyncio.runners.Runner object at 0x7ffe9f5bfcb0>
+
+> File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/fast_api.py", line 1320, in _process_task
+    await self._run_task(task)
+          │    │         └ AsyncParseTask(task_id='ada2bfbd-1840-49db-b78e-be3ec1451e47', status='failed', backend='hybrid-auto-engine', file_names=['te...
+          │    └ <function AsyncTaskManager._run_task at 0x7ffe9f575c60>
+          └ <__main__.AsyncTaskManager object at 0x7ffe9f4eaf90>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/fast_api.py", line 1350, in _run_task
+    await run_parse_job(
+          └ <function run_parse_job at 0x7ffe9f574fe0>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/fast_api.py", line 1044, in run_parse_job
+    await aio_do_parse(**parse_kwargs)
+          │              └ {'output_dir': '/tmp/nix-shell.jSK93C/mineru-api-client-slhiob4a/output/ada2bfbd-1840-49db-b78e-be3ec1451e47', 'pdf_file_name...
+          └ <function aio_do_parse at 0x7ffe9f55dee0>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/common.py", line 797, in aio_do_parse
+    await _async_process_hybrid(
+          └ <function _async_process_hybrid at 0x7ffe9f55dd00>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/cli/common.py", line 545, in _async_process_hybrid
+    middle_json, infer_result, _vlm_ocr_enable = await aio_hybrid_doc_analyze(
+                                                       └ <function aio_doc_analyze at 0x7ffde7a91940>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/backend/hybrid/hybrid_analyze.py", line 691, in aio_doc_analyze
+    predictor = await _get_model_async(backend, model_path, server_url, **kwargs)
+                      │                │        │           │             └ {}
+                      │                │        │           └ None
+                      │                │        └ None
+                      │                └ 'vllm-async-engine'
+                      └ <function _get_model_async at 0x7fff519f3240>
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/backend/vlm/vlm_analyze.py", line 271, in _get_model_async
+    return await asyncio.to_thread(
+                 │       └ <function to_thread at 0x7ffff624b2e0>
+                 └ <module 'asyncio' from '/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/asyncio/__init__.py'>
+
+  File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+                 │    │                     └ functools.partial(<built-in method run of _contextvars.Context object at 0x7ffe8c48c680>, <bound method ModelSingleton.get_mo...
+                 │    └ <cyfunction Loop.run_in_executor at 0x7ffe9e17f040>
+                 └ <uvloop.Loop running=True closed=False debug=False>
+  File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             │        │            └ None
+             │        └ None
+             └ None
+
+  File "/nix/store/llwy9pa4a5wllzms94hn6q2ldaiq5ap6-python3.13-mineru-3.1.8/lib/python3.13/site-packages/mineru/backend/vlm/vlm_analyze.py", line 174, in get_model
+    vllm_async_llm = AsyncLLM.from_engine_args(AsyncEngineArgs(**kwargs))
+                     │        │                │                 └ {'gpu_memory_utilization': 0.7, 'model': '/home/kein/.cache/huggingface/hub/models--opendatalab--MinerU2.5-Pro-2604-1.2B/snap...
+                     │        │                └ <class 'vllm.engine.arg_utils.AsyncEngineArgs'>
+                     │        └ <classmethod(<function AsyncLLM.from_engine_args at 0x7ffe6db92b60>)>
+                     └ <class 'vllm.v1.engine.async_llm.AsyncLLM'>
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/async_llm.py", line 232, in from_engine_args
+    return cls(
+           └ <class 'vllm.v1.engine.async_llm.AsyncLLM'>
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/async_llm.py", line 133, in __init__
+    self.engine_core = EngineCoreClient.make_async_mp_client(
+    │                  │                └ <staticmethod(<function EngineCoreClient.make_async_mp_client at 0x7ffe6d71f060>)>
+    │                  └ <class 'vllm.v1.engine.core_client.EngineCoreClient'>
+    └ <vllm.v1.engine.async_llm.AsyncLLM object at 0x7ffdc6f412b0>
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core_client.py", line 121, in make_async_mp_client
+    return AsyncMPClient(*client_args)
+           │              └ (VllmConfig(model_config=ModelConfig(model='/home/kein/.cache/huggingface/hub/models--opendatalab--MinerU2.5-Pro-2604-1.2B/sn...
+           └ <class 'vllm.v1.engine.core_client.AsyncMPClient'>
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core_client.py", line 808, in __init__
+    super().__init__(
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/core_client.py", line 469, in __init__
+    with launch_core_engines(vllm_config, executor_class, log_stats) as (
+         │                   │            │               └ True
+         │                   │            └ <class 'vllm.v1.executor.uniproc_executor.UniProcExecutor'>
+         │                   └ VllmConfig(model_config=ModelConfig(model='/home/kein/.cache/huggingface/hub/models--opendatalab--MinerU2.5-Pro-2604-1.2B/sna...
+         └ <function launch_core_engines at 0x7ffe6d71c5e0>
+
+  File "/nix/store/0r6k8xa2kgqyp3r4v2w7yrb80ma2iawm-python3-3.13.12/lib/python3.13/contextlib.py", line 148, in __exit__
+    next(self.gen)
+         │    └ <generator object launch_core_engines at 0x7ffdc4e08040>
+         └ <contextlib._GeneratorContextManager object at 0x7ffdc4f41320>
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/utils.py", line 907, in launch_core_engines
+    wait_for_engine_startup(
+    └ <function wait_for_engine_startup at 0x7ffe6d71c680>
+
+  File "/nix/store/ss486y33ksvk442is6wmp2hx6q3kmdk3-python3.13-vllm-0.11.2/lib/python3.13/site-packages/vllm/v1/engine/utils.py", line 964, in wait_for_engine_startup
+    raise RuntimeError(
+
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

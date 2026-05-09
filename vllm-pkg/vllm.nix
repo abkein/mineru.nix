@@ -318,6 +318,7 @@ in
     ./0002-setup.py-nix-support-respect-cmakeFlags.patch
     ./0003-propagate-pythonpath.patch
     ./0005-drop-intel-reqs.patch
+    ./0006-fix-cpu-amx-capability-with-torch-2-11.patch
   ];
 
   postPatch = ''
