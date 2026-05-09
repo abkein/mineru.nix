@@ -129,6 +129,9 @@
             MINERU_TABLE_MERGE_ENABLE = "true";
             MINERU_API_ENABLE_FASTAPI_DOCS = "true";
             MINERU_API_OUTPUT_ROOT = "/home/kein/repos/pdfextracts";
+            MINERU_INTRA_OP_NUM_THREADS = "8";
+            MINERU_INTER_OP_NUM_THREADS = "1";
+            MINERU_API_MAX_CONCURRENT_REQUESTS = "1";
           };
           # shellHook = ''
           #   # export VLLM_CPU_KVCACHE_SPACE=40
