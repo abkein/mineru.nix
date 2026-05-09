@@ -4,9 +4,11 @@
 missing-nix-deps.md
 python.md
 *.pdf
+*.log
 
 result
 testout
+mcc
 
 decord
 fast-langdetect

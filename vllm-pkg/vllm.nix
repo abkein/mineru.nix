@@ -74,6 +74,7 @@
   py-libnuma,
   setproctitle,
   openai-harmony,
+  amdsmi,
 
   # optional-dependencies
   # audio
@@ -514,6 +515,9 @@ in
     cupy
     nvidia-ml-py
     flashinfer
+  ]
+  ++ lib.optionals rocmSupport [
+    amdsmi
   ];
 
   optional-dependencies = {
