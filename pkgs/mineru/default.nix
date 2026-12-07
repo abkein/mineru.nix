@@ -1,220 +1,191 @@
 {
   lib,
   stdenv,
-  fetchFromGitHub,
   buildPythonPackage,
+  fetchFromGitHub,
+  makePythonPath,
+  python,
   pythonOlder,
-
-  # dependencies
-  pdfminer-six,
-  pypdf,
-  opencv-python,
-  python-docx,
-  python-pptx,
-  mammoth,
-  pylatexenc,
-  lxml,
-  pandas,
-  openpyxl,
-  fastapi,
-  python-multipart,
-  uvicorn,
-  boto3,
-  click,
-  loguru,
-  numpy,
-  tqdm,
-  requests,
-  httpx,
-  pillow,
-  pypdfium2,
-  reportlab,
-  pdftext,
-  modelscope,
-  huggingface-hub_0,
-  json-repair,
-  fast-langdetect,
-  scikit-image,
-  openai,
-  beautifulsoup4,
-  magika,
-  mineru-vl-utils,
-  qwen-vl-utils,
-
-  # optional dependencies
-  # vlm
-  torch,
-  transformers_4,
-  accelerate,
-
-  # vllm
-  vllm,
-
-  # lmdeploy
-  # lmdeploy ? null,
-
-  # mlx-vlm
-  mlx,
-  mlx-vlm,
-  albumentations,
-
-  #pipeline
-  dill,
-  pyyaml,
-  ftfy,
-  shapely,
-  pyclipper,
-  omegaconf,
-  torchvision,
-  onnxruntime,
-
-  # gradio
-  gradio,
-  gradio-pdf,
-
-  # build-system
+  pythonAtLeast,
   setuptools,
   wheel,
+  accelerate,
+  aiosqlite,
+  beautifulsoup4,
+  click,
+  docvortex,
+  fastapi,
+  fastapi-offline,
+  filelock,
+  ftfy,
+  gradio,
+  hf-xet,
+  httpx,
+  huggingface-hub,
+  jieba,
+  json-repair,
+  loguru,
+  mineru-llama-cpp,
+  mineru-vl-utils,
+  modelscope,
+  numpy,
+  onnx,
+  onnxruntime,
+  onnxruntime-ep-webgpu,
+  openai,
+  packaging,
+  pillow,
+  pyclipper,
+  pydantic,
+  pypdfium2,
+  python-multipart,
+  pyyaml,
+  requests,
+  rich,
+  safetensors,
+  shapely,
+  tinycss2,
+  tokenizers,
+  torch,
+  torchvision,
+  tqdm,
+  transformers,
+  typer,
+  typing-extensions,
+  uvicorn,
+  vulkan-loader,
+  watchfiles,
+  pytestCheckHook,
+  writableTmpDirAsHomeHook,
+  withTorch ? stdenv.hostPlatform.isDarwin && stdenv.hostPlatform.isAarch64,
 }:
-
 buildPythonPackage (finalAttrs: {
   pname = "mineru";
-  version = "3.1.8";
+  version = "4.3.0";
   pyproject = true;
-  disable = pythonOlder "3.10";
+  disabled = pythonOlder "3.11" || pythonAtLeast "3.15";
 
   src = fetchFromGitHub {
     owner = "opendatalab";
-    repo = finalAttrs.pname;
-    rev = "mineru-${finalAttrs.version}-released";
-    hash = "sha256-Eo9Fuft+LV3xz3gk2RPLPqswR+BIi+RFhNMscrJLDgs=";
+    repo = "MinerU";
+    tag = "mineru-${finalAttrs.version}-released";
+    hash = "sha256-A7bMEaEFJICeNY4YQ7FDam+dlVh4g2hGtfk5JqBaNdY=";
   };
-
-  patches = [
-    # ./0001-fix-mineru-vllm-cpu-defaults.patch
-    # ./0002-fix-pdfimage-bounds-with-pypdfium2-5.patch
-  ];
 
   build-system = [
     setuptools
     wheel
   ];
-
   dependencies = [
-    pdfminer-six
-    pypdf
-    opencv-python
-    python-docx
-    python-pptx
-    mammoth
-    pylatexenc
-    lxml
-    pandas
-    openpyxl
-    fastapi
-    python-multipart
-    uvicorn
-    boto3
-    click
-    loguru
-    numpy
-    tqdm
-    requests
-    httpx
-    pillow
-    pypdfium2
-    reportlab
-    pdftext
-    modelscope
-    huggingface-hub_0
-    json-repair
-    fast-langdetect
-    scikit-image
-    openai
+    aiosqlite
     beautifulsoup4
-    magika
+    click
+    docvortex
+    fastapi
+    fastapi-offline
+    filelock
+    ftfy
+    gradio
+    hf-xet
+    httpx
+    huggingface-hub
+    jieba
+    json-repair
+    loguru
+    mineru-llama-cpp
     mineru-vl-utils
-    qwen-vl-utils
+    modelscope
+    numpy
+    onnx
+    onnxruntime
+    openai
+    packaging
+    pillow
+    pyclipper
+    pydantic
+    pypdfium2
+    python-multipart
+    pyyaml
+    requests
+    rich
+    shapely
+    tinycss2
+    tokenizers
+    tqdm
+    typer
+    typing-extensions
+    uvicorn
+    watchfiles
   ]
-  ++ mineru-vl-utils.optional-dependencies.transformers;
+  # Model downloads and OpenAI-compatible endpoints can use a SOCKS proxy.
+  ++ httpx.optional-dependencies.socks
+  ++ requests.optional-dependencies.socks
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ onnxruntime-ep-webgpu ]
+  ++ lib.optionals withTorch finalAttrs.passthru.optional-dependencies.torch;
 
-  optional-dependencies =
-    let
-      vlmExtra = [
-        torch
-        transformers_4
-        accelerate
-      ];
-      vllmExtra = [
-        vllm
-      ]
-      ++ mineru-vl-utils.optional-dependencies.vllm;
-      # lmdeployExtra = [
-      #   lmdeploy
-      # ];
-      mlxExtra = [
-        mlx-vlm
-        mlx
-      ]
-      ++ mineru-vl-utils.optional-dependencies.mlx;
-      pipelineExtra = [
-        dill
-        pyyaml
-        ftfy
-        shapely
-        pyclipper
-        omegaconf
-        torch
-        torchvision
-        transformers_4
-        onnxruntime
-        albumentations
-      ];
-      gradioExtra = [
-        gradio
-        gradio-pdf
-      ];
-      coreExtra = vlmExtra ++ pipelineExtra ++ gradioExtra;
-    in
-    {
-      vlm = vlmExtra;
-      vllm = vllmExtra;
-      # lmdeploy = lmdeployExtra;
-      mlx = mlxExtra;
-      pipeline = pipelineExtra;
-      gradio = gradioExtra;
-      core = coreExtra;
-      all =
-        coreExtra
-        ++ lib.optionals stdenv.hostPlatform.isDarwin mlxExtra
-        ++ lib.optionals stdenv.hostPlatform.isLinux vllmExtra;
-      # ++ lib.optionals stdenv.hostPlatform.isWindows lmdeployExtra;
-    };
+  optional-dependencies.torch = [
+    torch
+    torchvision
+    transformers
+    accelerate
+    safetensors
+  ];
+  pythonRelaxDeps = [ "openai" ];
 
-  pythonRelaxDeps = [
-    "fast-langdetect"
-    # "mineru-vl-utils"
+  # The CLI starts workers and hardware probes with sys.executable -m mineru...
+  makeWrapperArgs = [
+    "--prefix"
+    "PYTHONPATH"
+    ":"
+    "${placeholder "out"}/${python.sitePackages}:${makePythonPath finalAttrs.passthru.dependencies}"
   ];
 
-  postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail "'pypptx-with-oxml>=1.0.3,<2'" '"python-pptx"'
+  postPatch = lib.optionalString stdenv.hostPlatform.isLinux ''
+    substituteInPlace mineru/model/runtime/vulkan.py \
+      --replace-fail 'ct.CDLL("libvulkan.so.1")' 'ct.CDLL("${lib.getLib vulkan-loader}/lib/libvulkan.so.1")'
   '';
 
-  pythonImportsCheck = [ "mineru" ];
+  nativeCheckInputs = [
+    pytestCheckHook
+    writableTmpDirAsHomeHook
+  ];
+  enabledTestPaths = [ "tests/unittest/test_flash_csv.py" ];
+  # The upstream pytest defaults generate an HTML coverage report.
+  pytestFlags = [
+    "-o"
+    "addopts="
+  ];
+  postCheck = ''
+    (
+      cd "$TMPDIR"
+      env -u PYTHONPATH MINERU_MODEL_ONNX_DEVICE=cpu "$out/bin/mineru-kit" hardware info --json > hardware.json
+      ${python.interpreter} - <<'PY'
+    import json
+    with open("hardware.json") as f:
+        probes = {p["name"]: p for p in json.load(f)["runtimes"]}
+    for name in ("selection", "onnx", "llama-cpp"):
+        assert probes[name]["status"] == "ok", probes[name]
+    PY
+    )
+  '';
+  pythonImportsCheck = [
+    "mineru.cli.main"
+    "mineru.kit.main"
+    "mineru.parser"
+  ];
 
-  meta = with lib; {
-    description = "A practical tool for converting PDF to Markdown";
+  meta = {
+    description = "Convert documents to Markdown and structured JSON";
     homepage = "https://mineru.net/";
-    license = licenses.asl20;
-    maintainers = with maintainers; [ abkein ];
+    changelog = "https://github.com/opendatalab/MinerU/releases/tag/${finalAttrs.src.tag}";
+    license = {
+      shortName = "MinerU";
+      fullName = "MinerU Open Source License";
+      url = "https://github.com/opendatalab/MinerU/blob/${finalAttrs.src.tag}/LICENSE.md";
+      free = false;
+    };
+    maintainers = [ lib.maintainers.abkein ];
     mainProgram = "mineru";
-    platforms = platforms.linux ++ platforms.darwin;
-    pythonVersions = [
-      "3.10"
-      "3.11"
-      "3.12"
-      "3.13"
-    ];
+    inherit (mineru-llama-cpp.meta) platforms;
   };
 })
