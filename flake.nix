@@ -1,7 +1,8 @@
 {
-  description = "Unified flake";
+  description = "Building and testing Mineru";
 
   inputs = {
+    # essentially nixpkgs-ubstable
     nixpkgs.url = "github:NixOS/nixpkgs/a9fa3df918792cfe4c63b20626d8ce511b9328b5";
 
     flake-parts = {
