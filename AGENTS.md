@@ -37,3 +37,11 @@ Go to a next step if previous didn't work:
    to the package requiring it directly when
    `callPackage <pkg> { dep=older-dep; };`.
   keeping/adding the newer version to the overlay.
+
+### Maintenance
+
+- Put local expressions into `./pkgs/<pkg-name>/default.nix`.
+- If a local expression is not needed anymore, delete it.
+- For used expressions in ./pkgs, add the packages into the table ./STATUS.md.
+- In this repo, you may stage and commit changes freely: tell the git your identity,
+  otherwise it will error trying to sign commits without my key.
