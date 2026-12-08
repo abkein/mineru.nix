@@ -141,6 +141,13 @@ buildPythonPackage (finalAttrs: {
     "PYTHONPATH"
     ":"
     "${placeholder "out"}/${python.sitePackages}:${makePythonPath finalAttrs.passthru.dependencies}"
+  ]
+  # MinerU embeds vLLM directly, so its worker needs the CLI's backend environment.
+  ++ lib.optionals withVllm (vllm.makeWrapperArgs or [ ])
+  # AITER's fallback copies the read-only modes of its installed JIT directory.
+  ++ lib.optionals (withVllm && torch.rocmSupport) [
+    "--run"
+    ''export AITER_JIT_DIR="''${AITER_JIT_DIR:-''${XDG_CACHE_HOME:-$HOME/.cache}/mineru/aiter/${builtins.baseNameOf vllm.outPath}}"''
   ];
 
   postPatch = lib.optionalString stdenv.hostPlatform.isLinux ''

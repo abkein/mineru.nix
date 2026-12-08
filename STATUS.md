@@ -6,7 +6,32 @@ On Linux the base package uses ONNX Runtime for the small models and llama.cpp f
 
 The `mineru-rocm` output adds the upstream Torch extra on x86_64-linux. The tested nixpkgs revision `925cc372e9997e6292201ba4905e79d8891ff5a2` provides cached AOTriton 0.12b and ROCm PyTorch. On jeta, Torch 2.15.0 reported ROCm 7.2 and selected the Radeon 780M as `cuda:0`. The user’s Standard-tier run with Torch and llama.cpp parsed all 15 pages of `test.en.pdf`, including 356 successful inline VLM recognitions.
 
-The x86_64-linux `mineru-full` and `mineru-rocm-full` outputs add vLLM 0.29.0 to the CPU and ROCm Torch environments respectively. Both pass Nix evaluation and dry-run dependency resolution. Native builds and inference with vLLM are unverified. Pixtral uses vLLM's built-in multimodal encoder attention as of [vLLM PR #52185](https://github.com/vllm-project/vllm/pull/52185).
+The x86_64-linux `mineru-full` and `mineru-rocm-full` outputs add vLLM 0.29.0 to the CPU and ROCm Torch environments respectively. The CPU full output has been evaluated. The ROCm full output built on jeta with vLLM targeting `gfx1103` and passed all six MinerU package tests. MinerU selected Torch and vLLM automatically. The installed vLLM CLI passed `vllm serve --help`, and its fused SiLU kernel matched the PyTorch result on the Radeon 780M. Pixtral uses vLLM's built-in multimodal encoder attention as of [vLLM PR #52185](https://github.com/vllm-project/vllm/pull/52185).
+
+The flake uses the default ROCm target list. The multi-architecture build on jeta was cancelled during compilation of the `gfx950` attention kernel. To build this variant on another x86_64-linux host, run `nix build -L .#mineru-rocm-full`.
+
+### Standard-tier parsing with vLLM on jeta
+
+The embedded vLLM engine loaded the local Qwen2-VL weights, then exhausted the 780M's 15 GiB GPU memory budget while profiling a maximum-size video at startup. The following local server settings parsed page 3 of `test.en.pdf` at Standard tier. vLLM served 43 chat completions, including all 27 inline recognitions.
+
+Start the server from the repository root with the local models in `runs/mineru-conf`.
+
+```sh
+MINERU_HOME="$PWD/runs/mineru-conf" MINERU_MODEL_SOURCE=local \
+  ./runs/result-mineru-rocm-full/bin/mineru-openai-server --engine vllm -- \
+    --host 127.0.0.1 --port 30000 --served-model-name mineru \
+    --limit-mm-per-prompt '{"image":1,"video":0}' --skip-mm-profiling \
+    --max-model-len 8192 --max-num-seqs 2 --enforce-eager
+```
+
+In another terminal, direct the parser to that server.
+
+```sh
+MINERU_HOME="$PWD/runs/mineru-conf" MINERU_MODEL_SOURCE=local \
+  MINERU_MODEL_SMALL_BACKEND=torch MINERU_MODEL_VLM_SERVER_URL=http://127.0.0.1:30000 \
+  MINERU_MODEL_VLM_MODEL=mineru ./runs/result-mineru-rocm-full/bin/mineru-kit \
+    parse --tier standard --pages 3 runs/tests/test.en.pdf -o runs/tests/page3-vllm.md
+```
 
 ## Verification
 

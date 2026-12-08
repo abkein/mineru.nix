@@ -1,5 +1,6 @@
 {
   lib,
+  pkgs,
   stdenv,
   python,
   buildPythonPackage,
@@ -28,6 +29,7 @@
   setuptools-rust,
 
   # buildInputs
+  oniguruma,
   onednn,
   numactl,
   llvmPackages,
@@ -74,6 +76,7 @@
   pyarrow,
   pybase64,
   pydantic,
+  pydantic-extra-types,
   python-json-logger,
   python-multipart,
   pyzmq,
@@ -499,7 +502,9 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
   ];
 
   buildInputs = [
+    oniguruma
     openssl
+    pkgs.zstd
   ]
   ++ lib.optionals cpuSupport [
     onednn
@@ -605,6 +610,8 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     uvicorn
     xgrammar
   ]
+  # MistralCommonBackend imports the language-code types when vLLM starts.
+  ++ pydantic-extra-types.optional-dependencies.pycountry
   ++ uvicorn.optional-dependencies.standard
   ++ aioprometheus.optional-dependencies.starlette
   ++ lib.optionals stdenv.targetPlatform.isLinux [
@@ -623,7 +630,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     amdsmi
     datasets
     peft
-    setuptools-rust
     timm
   ];
 
