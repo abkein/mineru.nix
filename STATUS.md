@@ -4,17 +4,21 @@ Build the base package with `nix build`. The output contains both the `mineru` C
 
 On Linux the base package uses ONNX Runtime for the small models and llama.cpp for the vision-language model. Set `MINERU_MODEL_ONNX_DEVICE=cpu` to select CPU inference. With default device settings the Linux build can also use Vulkan through the ONNX WebGPU plugin and llama.cpp. Upstream's x86_64 llama.cpp wheel requires an x86-64-v3 CPU, including AVX2. [Upstream device selection](https://github.com/opendatalab/MinerU/blob/mineru-4.3.0-released/docs/en/usage/tiers.md) · [llama.cpp wheel requirements](https://github.com/opendatalab/mineru-llama-cpp/tree/v0.2.1#readme)
 
-The experimental `mineru-rocm` output adds the upstream Torch extra with nixpkgs ROCm support on x86_64-linux. It evaluates, and building it requires compiling PyTorch. The 3.x `mineru-all` output has been retired. The Linux 4.3.0 `full` extra requires vLLM >=0.19.1 and <0.31.0, while the pinned nixpkgs has 0.34.0.
+The `mineru-rocm` output adds the upstream Torch extra on x86_64-linux. The tested nixpkgs revision `925cc372e9997e6292201ba4905e79d8891ff5a2` provides cached AOTriton 0.12b and ROCm PyTorch. On jeta, Torch 2.15.0 reported ROCm 7.2 and selected the Radeon 780M as `cuda:0`. The user’s Standard-tier run with Torch and llama.cpp parsed all 15 pages of `test.en.pdf`, including 356 successful inline VLM recognitions.
+
+The x86_64-linux `mineru-full` and `mineru-rocm-full` outputs add vLLM 0.29.0 to the CPU and ROCm Torch environments respectively. Both pass Nix evaluation and dry-run dependency resolution. Native builds and inference with vLLM are unverified. The ROCm vLLM build plan also includes xFormers and MSLK.
 
 ## Verification
 
-On x86_64-linux, the base package passed the six upstream CSV/TSV tests. Both `mineru parse` and `mineru-kit parse` converted a text PDF to Markdown offline with the CPU selected. The document-library service started and stopped from the installed CLI. Model-backed OCR and VLM parsing remain untested.
+On x86_64-linux, both the base and ROCm builds passed the six upstream CSV/TSV tests. Both `mineru parse` and `mineru-kit parse` converted a text PDF to Markdown offline with the CPU selected. The document-library service started and stopped from the installed CLI.
 
-On jeta, ONNX Runtime executed a test graph on the CPU and on the Radeon 780M through WebGPU. The ONNX profiles confirmed the provider for each run. The llama.cpp device probe also found the Radeon through Vulkan. The aarch64 Linux and Darwin outputs were evaluated only.
+On jeta, both builds calibrated the actual OCR model in a fresh worker, with matching CPU and WebGPU token output. The WebGPU provider needs the Vulkan loader on its own ELF runpath because Dawn opens it dynamically. The base build parsed all 15 pages at Basic tier with WebGPU selected for layout, OCR detection and recognition, and formula recognition. The Markdown matched the CPU result byte for byte. The model pipeline took 313 seconds with WebGPU and 139 seconds in the user's CPU run. The aarch64 Linux and Darwin outputs were evaluated only.
+
+Use `MINERU_MODEL_SMALL_BACKEND=onnx` to select the ONNX backend in the ROCm build. Set `MINERU_MODEL_ONNX_DEVICE=auto` for fresh timing-based selection or `MINERU_MODEL_ONNX_DEVICE=gpu` to request WebGPU. Automatic selection requires stable OCR timings and a GPU/CPU median-time ratio of at most 0.80.
 
 ## Local package expressions
 
-Versions refer to the nixpkgs revision in the system flake lock. The flake overrides Gradio 6.29.0's test dependency to nixpkgs `mcp_1`. MinerU's OpenAI SDK pin is relaxed to use nixpkgs 3.14.1. Its postprocessing client completed a chat-completion request against a local test endpoint.
+Versions below refer to nixpkgs `925cc372e999`. The flake overrides Gradio 6.29.0's test dependency to nixpkgs `mcp_1`. MinerU's OpenAI SDK pin is relaxed to use nixpkgs 3.14.1. Its postprocessing client completed a chat-completion request against a local test endpoint.
 
 | Package | Version | Upstream requirement | In nixpkgs | Required by | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -31,3 +35,4 @@ Versions refer to the nixpkgs revision in the system flake lock. The flake overr
 | onnxruntime-ep-webgpu | 0.4.0 | >=0.4.0, <1 on Linux | — | MinerU | Upstream native provider with the Nix Vulkan loader. |
 | pypptx-with-oxml | 1.0.3 | >=1.0.3, <2 | — | docvortex | Reuses the python-pptx expression for the upstream-required fork. |
 | rl-accel | 0.9.3 | >=0.9.0, <1.1 | — | docvortex via reportlab[accel] | Native ReportLab accelerator. |
+| vllm | 0.29.0 | >=0.19.1, <0.31.0 | 0.34.0 | MinerU full variants | Expression from nixpkgs `d630516d3283`, using the upstream-required `outlines-core` 0.2.14. |

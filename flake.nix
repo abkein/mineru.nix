@@ -24,7 +24,9 @@
             fastapi-offline = pyFinal.callPackage ./pkgs/fastapi-offline { };
             mathml2omml = pyFinal.callPackage ./pkgs/mathml2omml { };
             metafile-render = pyFinal.callPackage ./pkgs/metafile-render { };
-            mineru = pyFinal.callPackage ./pkgs/mineru { };
+            mineru = pyFinal.callPackage ./pkgs/mineru {
+              vllm = pyFinal.callPackage ./pkgs/vllm { };
+            };
             mineru-llama-cpp = pyFinal.callPackage ./pkgs/mineru-llama-cpp { };
             mineru-magika = pyFinal.callPackage ./pkgs/mineru-magika { };
             mineru-vl-utils = pyFinal.callPackage ./pkgs/mineru-vl-utils { };
@@ -44,6 +46,7 @@
         { pkgs, system, ... }:
         let
           inherit (pkgs.python3Packages) mineru;
+          rocmMineru = (mkPkgs true).python3Packages.mineru;
           mkPkgs =
             rocmSupport:
             import nixpkgs {
@@ -63,7 +66,9 @@
             default = mineru;
           }
           // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-            mineru-rocm = (mkPkgs true).python3Packages.mineru.override { withTorch = true; };
+            mineru-rocm = rocmMineru.override { withTorch = true; };
+            mineru-full = mineru.override { withVllm = true; };
+            mineru-rocm-full = rocmMineru.override { withVllm = true; };
           };
 
           apps =

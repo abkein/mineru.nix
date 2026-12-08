@@ -53,11 +53,13 @@
   typer,
   typing-extensions,
   uvicorn,
+  vllm,
   vulkan-loader,
   watchfiles,
   pytestCheckHook,
   writableTmpDirAsHomeHook,
-  withTorch ? stdenv.hostPlatform.isDarwin && stdenv.hostPlatform.isAarch64,
+  withVllm ? false,
+  withTorch ? withVllm || (stdenv.hostPlatform.isDarwin && stdenv.hostPlatform.isAarch64),
 }:
 buildPythonPackage (finalAttrs: {
   pname = "mineru";
@@ -121,7 +123,8 @@ buildPythonPackage (finalAttrs: {
   ++ httpx.optional-dependencies.socks
   ++ requests.optional-dependencies.socks
   ++ lib.optionals stdenv.hostPlatform.isLinux [ onnxruntime-ep-webgpu ]
-  ++ lib.optionals withTorch finalAttrs.passthru.optional-dependencies.torch;
+  ++ lib.optionals withTorch finalAttrs.passthru.optional-dependencies.torch
+  ++ lib.optional withVllm vllm;
 
   optional-dependencies.torch = [
     torch
