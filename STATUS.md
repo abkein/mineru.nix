@@ -6,7 +6,7 @@ On Linux the base package uses ONNX Runtime for the small models and llama.cpp f
 
 The `mineru-rocm` output adds the upstream Torch extra on x86_64-linux. The tested nixpkgs revision `925cc372e9997e6292201ba4905e79d8891ff5a2` provides cached AOTriton 0.12b and ROCm PyTorch. On jeta, Torch 2.15.0 reported ROCm 7.2 and selected the Radeon 780M as `cuda:0`. The user’s Standard-tier run with Torch and llama.cpp parsed all 15 pages of `test.en.pdf`, including 356 successful inline VLM recognitions.
 
-The x86_64-linux `mineru-full` and `mineru-rocm-full` outputs add vLLM 0.29.0 to the CPU and ROCm Torch environments respectively. Both pass Nix evaluation and dry-run dependency resolution. Native builds and inference with vLLM are unverified. The ROCm vLLM build plan also includes xFormers and MSLK.
+The x86_64-linux `mineru-full` and `mineru-rocm-full` outputs add vLLM 0.29.0 to the CPU and ROCm Torch environments respectively. Both pass Nix evaluation and dry-run dependency resolution. Native builds and inference with vLLM are unverified. Pixtral uses vLLM's built-in multimodal encoder attention as of [vLLM PR #52185](https://github.com/vllm-project/vllm/pull/52185).
 
 ## Verification
 

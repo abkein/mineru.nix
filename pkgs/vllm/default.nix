@@ -95,8 +95,6 @@
   flashinfer-python,
   nvidia-ml-py,
   tokenspeed-mla,
-  # cuda or rocm only
-  xformers,
   # rocm-only
   amd-aiter,
   amd-quark,
@@ -617,9 +615,6 @@ buildPythonPackage.override { stdenv = torch.stdenv; } (finalAttrs: {
     flashinfer-python
     nvidia-ml-py
     tokenspeed-mla
-  ]
-  ++ lib.optionals (cudaSupport || rocmSupport) [
-    xformers # Only depended on by Pixtral. Removed in vllm-project/vllm#52185.
   ]
   ++ lib.optionals rocmSupport [
     amd-aiter
