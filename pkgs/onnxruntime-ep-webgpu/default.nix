@@ -3,6 +3,7 @@
   stdenv,
   buildPythonPackage,
   fetchPypi,
+  python,
   autoPatchelfHook,
   vulkan-loader,
 }:
@@ -28,9 +29,13 @@ buildPythonPackage (finalAttrs: {
 
   nativeBuildInputs = [ autoPatchelfHook ];
   buildInputs = [ stdenv.cc.cc.lib ];
-  # Dawn opens the Vulkan loader at runtime.
-  runtimeDependencies = [ vulkan-loader ];
+  # Dawn dlopens Vulkan from the provider .so in a fresh calibration worker.
+  appendRunpaths = [ (lib.makeLibraryPath [ vulkan-loader ]) ];
   pythonImportsCheck = [ "onnxruntime_ep_webgpu" ];
+  postInstallCheck = ''
+    provider="$out/${python.sitePackages}/onnxruntime_ep_webgpu/libonnxruntime_providers_webgpu.so"
+    patchelf --print-rpath "$provider" | tr ':' '\n' | grep -Fx '${lib.getLib vulkan-loader}/lib'
+  '';
 
   meta = {
     description = "WebGPU execution provider plugin for ONNX Runtime";
