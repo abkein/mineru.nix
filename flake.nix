@@ -3,9 +3,15 @@
 
   inputs = {
     # Use the system lock and omit the machine's untracked build artifacts.
-    system-flake.url = "git+file:/home/kein/nixos-configuration?ref=master";
-    nixpkgs.follows = "system-flake/nixpkgs";
-    flake-parts.follows = "system-flake/flake-parts";
+    # system-flake.url = "git+file:/home/kein/nixos-configuration?ref=master";
+    # nixpkgs.follows = "system-flake/nixpkgs";
+    # flake-parts.follows = "system-flake/flake-parts";
+
+    nixpkgs.url = "github:NixOS/nixpkgs/925cc372e9997e6292201ba4905e79d8891ff5a2";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
   };
 
   outputs =
