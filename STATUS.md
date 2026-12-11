@@ -81,7 +81,44 @@ Enable the processes you need. This configuration connects the WebUI to the V1 p
 
 The units are `mineru-api.service`, `mineru-webui.service`, and `mineru-vlm.service`. Each listens on loopback by default, on ports 8000, 7860, and 30000 respectively. The WebUI always connects to its configured API URL, which defaults to `http://127.0.0.1:8000`. It retries if that API is still starting. Each service accepts `host`, `port`, `openFirewall`, `extraArgs`, and `environmentFile`.
 
-`api.tier` sets the PDF/image tier ceiling to `auto` (default), `flash`, `basic`, `standard`, or `advanced`. The CLI and services each have a `package` option. For example, select `services.mineru.package = inputs.mineru.packages.x86_64-linux.mineru-rocm-full;` and `services.mineru.vlm.engine = "vllm";` for the packaged ROCm vLLM engine.
+`api.tier` defaults to `null`, which omits `--tier` and uses the installed server's default. Explicit values are `auto`, `flash`, `basic`, `standard`, and `advanced`. The CLI and services each have a `package` option. For example, select `services.mineru.package = inputs.mineru.packages.x86_64-linux.mineru-rocm-full;` and `services.mineru.vlm.engine = "vllm";` for the packaged ROCm vLLM engine.
+
+### Prepare models before startup
+
+`services.mineru.prefetch.enable` adds `mineru-prefetch.service` as a prerequisite for each enabled API or VLM unit. It verifies each selected repository, downloads a missing or invalid repository, and verifies it again. A failure prevents the dependent worker from starting. Starting the worker again retries preparation. The WebUI connects to its configured API independently.
+
+```nix
+services.mineru = {
+  api.enable = true;
+  settings.model.source = "huggingface";
+  models.huggingFaceTokenFile = "/run/secrets/mineru-hf-token";
+  prefetch = {
+    enable = true;
+    models = [
+      "MinerU-4_models_torch"
+      { tier = "basic"; }
+      { small_backend = "onnx"; vlm_engine = "llama-cpp"; }
+    ];
+  };
+};
+```
+
+Use a registered repository name (or `{ repo = "…"; }`) for one snapshot. A tier/backend selector prepares the repositories MinerU selects for that combination. Omitting its tier selects `standard`. MinerU 4.4.3 supports `basic` and `standard` as model-download tiers. An explicit `tier = "flash"` in this list is an evaluation error.
+
+With the default `prefetch.models = null`, the unit infers the model set from the enabled services. A Flash or Basic API prepares Basic resources, including small models for scanned input. An Advanced, Standard, auto, or unspecified API ceiling prepares Standard resources. MinerU takes the configured backend and remote VLM URL into account. A standalone VLM service also prepares the repository for its selected engine. An explicit list replaces this inferred selection.
+
+Use `models.environmentFile` for download-specific environment settings such as provider endpoints and proxies. With prefetch enabled, systemd gives this file and the Hugging Face token to the prefetcher and starts inference workers with `MINERU_MODEL_SOURCE=local`. With prefetch disabled, each enabled API or VLM worker receives the configured download settings directly. A configured source of `local` makes preparation verify-only. The Hub reads the token via `HF_TOKEN_PATH`. [Hugging Face Hub environment variables](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hftokenpath)
+
+### Supply a model from Nix
+
+Set `services.mineru.models.packages` to an attribute set keyed by MinerU repository name. Each derivation must expose the complete model snapshot at its output root, including materialized weight files. For example, a flake input exporting a GGUF snapshot can supply it directly.
+
+```nix
+services.mineru.models.packages."MinerU2.5-Pro-2605-1.2B-GGUF" =
+  inputs.models.packages.${pkgs.stdenv.hostPlatform.system}.mineru-gguf;
+```
+
+MinerU's `models verify` reads existing completion metadata. For a raw Nix snapshot the module builds that metadata from the supplied payload, links the files, and runs MinerU's verifier. The store view is mounted read-only at `modelsDir/<repository>` inside the model services. Locks, derived ONNX files, and downloaded repositories use the writable cache. Existing cache contents become visible again when the mount is removed. This works independently of the prefetch option.
 
 ### LLM-aided post-processing
 
