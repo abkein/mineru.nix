@@ -22,6 +22,17 @@
         "aarch64-darwin"
       ];
 
+      flake.nixosModules.default = {
+        imports = [
+          (import ./modules/program.nix { inherit (inputs.self) packages; })
+          (import ./modules/services.nix { inherit (inputs.self) packages; })
+        ];
+      };
+      flake.homeModules.default = import ./modules/program.nix {
+        inherit (inputs.self) packages;
+        homeManager = true;
+      };
+
       flake.overlays.default = _: prev: {
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (pyFinal: pyPrev: {

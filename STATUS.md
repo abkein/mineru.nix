@@ -33,9 +33,79 @@ MINERU_HOME="$PWD/runs/mineru-conf" MINERU_MODEL_SOURCE=local \
     parse --tier standard --pages 3 runs/tests/test.en.pdf -o runs/tests/page3-vllm.md
 ```
 
+## NixOS and Home Manager modules
+
+Add `inputs.mineru.url = "github:abkein/mineru.nix";` to the consuming flake. A Home Manager configuration can import the CLI module and select CPU inference.
+
+```nix
+{
+  imports = [ inputs.mineru.homeModules.default ];
+  programs.mineru = {
+    enable = true;
+    settings.model.onnx_device = "cpu";
+  };
+}
+```
+
+`programs.mineru` is also available through `inputs.mineru.nixosModules.default`. The module installs the public CLI commands, including `mineru`, `mineru-kit`, and `mineru-models-download`. Each wrapper sets defaults for that command and its workers. For example, `MINERU_MODEL_BASE_DIR=/mnt/models mineru-kit models show` overrides the model path for one invocation.
+
+| Option | Home Manager CLI | NixOS CLI | NixOS services |
+| --- | --- | --- | --- |
+| `homeDir` (`MINERU_HOME`) | `$XDG_CONFIG_HOME/mineru` | `~/.mineru` | `/var/lib/mineru` |
+| `modelsDir` (`MINERU_MODEL_BASE_DIR`) | `$XDG_CACHE_HOME/mineru` | `$MINERU_HOME/models` | `/var/cache/mineru` |
+
+MinerU writes its own `config.yaml` and manages model downloads. To reuse an existing model cache, set `modelsDir` to its absolute path and grant the service user `mineru` access to the directory and its contents. Set `settings.model.source = "local"` for offline use with prepared weights.
+
+### NixOS services
+
+Enable the processes you need. This configuration connects the WebUI to the V1 parsing API and the parser to the VLM server.
+
+```nix
+{
+  imports = [ inputs.mineru.nixosModules.default ];
+  services.mineru = {
+    api = {
+      enable = true;
+      tier = "standard";
+      port = 8001;
+    };
+    webui = {
+      enable = true;
+      apiUrl = "http://127.0.0.1:8001";
+    };
+    vlm.enable = true;
+    settings.model.vlm.server_url = "http://127.0.0.1:30000";
+  };
+}
+```
+
+The units are `mineru-api.service`, `mineru-webui.service`, and `mineru-vlm.service`. Each listens on loopback by default, on ports 8000, 7860, and 30000 respectively. The WebUI always connects to its configured API URL, which defaults to `http://127.0.0.1:8000`. It retries if that API is still starting. Each service accepts `host`, `port`, `openFirewall`, `extraArgs`, and `environmentFile`.
+
+`api.tier` sets the PDF/image tier ceiling to `auto` (default), `flash`, `basic`, `standard`, or `advanced`. The CLI and services each have a `package` option. For example, select `services.mineru.package = inputs.mineru.packages.x86_64-linux.mineru-rocm-full;` and `services.mineru.vlm.engine = "vllm";` for the packaged ROCm vLLM engine.
+
+### LLM-aided post-processing
+
+Set the endpoint, model, and features in `settings.llm_aided`. Supply the key as a runtime file containing the raw bearer token.
+
+```nix
+services.mineru = {
+  api.enable = true;
+  api.llmAidedApiKeyFile = "/run/secrets/mineru-postprocessing";
+  settings.llm_aided = {
+    base_url = "https://llm.example.org/v1";
+    model = "my-model";
+    features.title_leveling = true;
+  };
+};
+```
+
+systemd loads the file as a credential for the parsing API. Its launcher supplies `MINERU_LLM_AIDED_API_KEY` to the parser and its workers. Restart `mineru-api.service` after rotating the file. The packaged CLI redacts configuration input values from validation errors because the LLM settings can contain the key.
+
 ## Verification
 
-For 4.4.3, `nix flake check --no-build --all-systems` passed. Build and runtime verification are pending.
+For 4.4.3, `nix flake check --no-build --all-systems` passed. The x86_64-linux base package built and passed its package checks. Module evaluation covered the NixOS and Home Manager CLIs, custom XDG directories, package selection, and all eight combinations of enabled services.
+
+On jeta, runtime checks used the installed CLI wrappers and ran the generated service launchers as transient systemd user units. The CLI parsed HTML, passed its settings to the Doclib worker, and reused its token after a restart. The V1 API served Flash tasks, the WebUI recovered when its API came online, and llama.cpp completed an inference request with local GGUF weights. PDF title leveling authenticated to a local mock LLM with a systemd credential. The generated system units passed `systemd-analyze verify`.
 
 ### MinerU 4.3.0 results
 
