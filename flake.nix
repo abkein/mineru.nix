@@ -2,12 +2,11 @@
   description = "MinerU document parser";
 
   inputs = {
-    # Use the system lock and omit the machine's untracked build artifacts.
     # system-flake.url = "git+file:/home/kein/nixos-configuration?ref=master";
     # nixpkgs.follows = "system-flake/nixpkgs";
     # flake-parts.follows = "system-flake/flake-parts";
 
-    nixpkgs.url = "github:NixOS/nixpkgs/925cc372e9997e6292201ba4905e79d8891ff5a2";
+    nixpkgs.url = "github:NixOS/nixpkgs";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -31,7 +30,7 @@
             mathml2omml = pyFinal.callPackage ./pkgs/mathml2omml { };
             metafile-render = pyFinal.callPackage ./pkgs/metafile-render { };
             mineru = pyFinal.callPackage ./pkgs/mineru {
-              vllm = pyFinal.callPackage ./pkgs/vllm { };
+              vllm = pyFinal.callPackage ./pkgs/vllm { gpuTargets = [ "gfx1150" ]; };
             };
             mineru-llama-cpp = pyFinal.callPackage ./pkgs/mineru-llama-cpp { };
             mineru-magika = pyFinal.callPackage ./pkgs/mineru-magika { };
