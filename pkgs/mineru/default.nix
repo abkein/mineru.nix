@@ -134,6 +134,8 @@ buildPythonPackage (finalAttrs: {
     safetensors
   ];
   pythonRelaxDeps = [ "openai" ];
+  # A validation error can otherwise print the llm_aided mapping, including its API key.
+  patches = [ ./redact-config-errors.patch ];
 
   # The CLI starts workers and hardware probes with sys.executable -m mineru...
   makeWrapperArgs = [
@@ -169,12 +171,21 @@ buildPythonPackage (finalAttrs: {
     (
       cd "$TMPDIR"
       env -u PYTHONPATH MINERU_MODEL_ONNX_DEVICE=cpu "$out/bin/mineru-kit" hardware info --json > hardware.json
+      if env -u PYTHONPATH MINERU_LLM_AIDED_FEATURES_TITLE_LEVELING=true \
+        MINERU_LLM_AIDED_BASE_URL="" MINERU_LLM_AIDED_API_KEY=sentinel-key \
+        "$out/bin/mineru-kit" models show > config-error.log 2>&1; then
+        exit 1
+      fi
       ${python.interpreter} - <<'PY'
     import json
     with open("hardware.json") as f:
         probes = {p["name"]: p for p in json.load(f)["runtimes"]}
     for name in ("selection", "onnx", "llama-cpp"):
         assert probes[name]["status"] == "ok", probes[name]
+    with open("config-error.log") as f:
+        diagnostic = f.read()
+        assert "llm_aided.base_url" in diagnostic
+        assert "sentinel-key" not in diagnostic
     PY
     )
   '';
