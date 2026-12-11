@@ -63,7 +63,7 @@
 }:
 buildPythonPackage (finalAttrs: {
   pname = "mineru";
-  version = "4.3.0";
+  version = "4.4.3";
   pyproject = true;
   disabled = pythonOlder "3.11" || pythonAtLeast "3.15";
 
@@ -71,7 +71,7 @@ buildPythonPackage (finalAttrs: {
     owner = "opendatalab";
     repo = "MinerU";
     tag = "mineru-${finalAttrs.version}-released";
-    hash = "sha256-A7bMEaEFJICeNY4YQ7FDam+dlVh4g2hGtfk5JqBaNdY=";
+    hash = "sha256-NrQXDSmJya56ZgTRbie3wlg8cZdfbF6KGgWo8X9WBto=";
   };
 
   build-system = [

@@ -38,14 +38,14 @@
 }:
 buildPythonPackage (finalAttrs: {
   pname = "docvortex";
-  version = "0.7.2";
+  version = "0.8.7";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "myhloli";
     repo = "DocVortex";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-qghsNyWhJgpYxb1BuVZ97mu7UEXfFrHX7FWBsZevGiU=";
+    hash = "sha256-cPDV+GrVPJBlIkjmaKgbWB/ySMa9MnX3wRdmVJCawp8=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {

@@ -25,7 +25,9 @@
       flake.overlays.default = _: prev: {
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (pyFinal: pyPrev: {
-            docvortex = pyFinal.callPackage ./pkgs/docvortex { };
+            docvortex = pyFinal.callPackage ./pkgs/docvortex {
+              pypdf = pyFinal.callPackage ./pkgs/pypdf { };
+            };
             fastapi-offline = pyFinal.callPackage ./pkgs/fastapi-offline { };
             mathml2omml = pyFinal.callPackage ./pkgs/mathml2omml { };
             metafile-render = pyFinal.callPackage ./pkgs/metafile-render { };
