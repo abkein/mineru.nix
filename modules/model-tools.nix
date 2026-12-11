@@ -5,8 +5,8 @@
 }:
 let
   inherit (lib) mkOption types;
-  python = cfg.package.pythonModule;
-  pythonPath = python.pkgs.makePythonPath [ cfg.package ];
+  # Include runtime outputs of split dependencies such as ROCm Torch.
+  python = cfg.package.pythonModule.withPackages (_: [ cfg.package ]);
   optional =
     type: description:
     mkOption {
@@ -42,16 +42,11 @@ let
   };
   modelPackage =
     name: src:
-    pkgs.runCommand "mineru-model-${name}"
-      {
-        inherit src;
-        PYTHONPATH = pythonPath;
-      }
-      ''
-        export MINERU_HOME="$TMPDIR/home"
-        export MINERU_MODEL_BASE_DIR="$TMPDIR/models"
-        ${python.interpreter} ${./model-package.py} ${lib.escapeShellArg name} "$src" "$out"
-      '';
+    pkgs.runCommand "mineru-model-${name}" { inherit src; } ''
+      export MINERU_HOME="$TMPDIR/home"
+      export MINERU_MODEL_BASE_DIR="$TMPDIR/models"
+      ${python.interpreter} ${./model-package.py} ${lib.escapeShellArg name} "$src" "$out"
+    '';
   packages = lib.mapAttrs modelPackage cfg.models.packages;
   root =
     lib.throwIf (!(types.externalPath.check cfg.settings.model.base_dir))
@@ -116,7 +111,6 @@ in
   ) packages;
 
   prefetchScript = ''
-    export PYTHONPATH=${lib.escapeShellArg pythonPath}
     exec ${python.interpreter} ${./prefetch.py} ${manifest}
   '';
 }

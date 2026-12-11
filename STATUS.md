@@ -144,6 +144,8 @@ For 4.4.3, `nix flake check --no-build --all-systems` passed. The x86_64-linux b
 
 On jeta, runtime checks used the installed CLI wrappers and ran the generated service launchers as transient systemd user units. The CLI parsed HTML, passed its settings to the Doclib worker, and reused its token after a restart. The V1 API served Flash tasks, the WebUI recovered when its API came online, and llama.cpp completed an inference request with local GGUF weights. PDF title leveling authenticated to a local mock LLM with a systemd credential. The generated system units passed `systemd-analyze verify`.
 
+On topc, systemd user-unit tests exercised model preparation with the base, ROCm, and ROCm-full packages. A local Hugging Face test endpoint rejected the first download and the dependent API stayed stopped. A retry fetched the test files with the configured credential, and subsequent starts reused them offline. The base and ROCm VLM services completed inference with real GGUF weights supplied as a Nix derivation. The ROCm-full test started the Flash API without loading a vLLM inference engine.
+
 ### MinerU 4.3.0 results
 
 On x86_64-linux, both the base and ROCm builds passed the six upstream CSV/TSV tests. Both `mineru parse` and `mineru-kit parse` converted a text PDF to Markdown offline with the CPU selected. The document-library service started and stopped from the installed CLI.
