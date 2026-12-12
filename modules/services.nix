@@ -75,8 +75,8 @@ let
       ];
   };
   serviceConfig = {
-    User = "mineru";
-    Group = "mineru";
+    User = cfg.user;
+    Group = cfg.group;
     SupplementaryGroups = [ "render" ];
     WorkingDirectory = literal cfg.homeDir;
     UMask = "0077";
@@ -164,6 +164,16 @@ in
     common.options
     // models.options
     // {
+      user = mkOption {
+        type = types.str;
+        default = "mineru";
+        description = "Service user.";
+      };
+      group = mkOption {
+        type = types.str;
+        default = "mineru";
+        description = "Service group.";
+      };
       homeDir = mkOption {
         type = types.externalPath;
         default = "/var/lib/mineru";
@@ -217,10 +227,10 @@ in
 
   config = lib.mkIf (enabled != [ ] || cfg.prefetch.enable) {
     services.mineru.settings.model.base_dir = lib.mkDefault cfg.modelsDir;
-    users.groups.mineru = { };
-    users.users.mineru = {
+    users.groups.${cfg.group} = { };
+    users.users.${cfg.user} = {
       isSystemUser = true;
-      group = "mineru";
+      group = cfg.group;
       home = cfg.homeDir;
     };
     systemd.tmpfiles.settings.mineru =
@@ -235,8 +245,8 @@ in
         (_: {
           d = {
             mode = ":0750";
-            user = ":mineru";
-            group = ":mineru";
+            user = ":${cfg.user}";
+            group = ":${cfg.group}";
           };
         });
     systemd.services =
