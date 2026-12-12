@@ -152,7 +152,12 @@ buildPythonPackage (finalAttrs: {
     ''export AITER_JIT_DIR="''${AITER_JIT_DIR:-''${XDG_CACHE_HOME:-$HOME/.cache}/mineru/aiter/${builtins.baseNameOf vllm.outPath}}"''
   ];
 
-  postPatch = lib.optionalString stdenv.hostPlatform.isLinux ''
+  postPatch = ''
+    # Accept the same runtime credential as the WebUI without exposing it in argv.
+    substituteInPlace mineru/kit/commands/api_server.py \
+      --replace-fail '"--api-key", help=' '"--api-key", envvar="MINERU_API_KEY", help='
+  ''
+  + lib.optionalString stdenv.hostPlatform.isLinux ''
     substituteInPlace mineru/model/runtime/vulkan.py \
       --replace-fail 'ct.CDLL("libvulkan.so.1")' 'ct.CDLL("${lib.getLib vulkan-loader}/lib/libvulkan.so.1")'
   '';

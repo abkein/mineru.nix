@@ -48,10 +48,6 @@ let
       ${python.interpreter} ${./model-package.py} ${lib.escapeShellArg name} "$src" "$out"
     '';
   packages = lib.mapAttrs modelPackage cfg.models.packages;
-  root =
-    lib.throwIf (!(types.externalPath.check cfg.settings.model.base_dir))
-      "MinerU model packages require an absolute model cache path outside the Nix store."
-      cfg.settings.model.base_dir;
   manifest = pkgs.writeText "mineru-prefetch.json" (
     builtins.toJSON {
       targets =
@@ -105,9 +101,9 @@ in
     };
   };
 
-  mountPoints = map (name: "${root}/${name}") (builtins.attrNames packages);
+  mountPoints = map (name: "${cfg.modelsDir}/${name}") (builtins.attrNames packages);
   binds = lib.mapAttrsToList (
-    name: pkg: builtins.toJSON (lib.replaceStrings [ "%" ] [ "%%" ] "${pkg}:${root}/${name}")
+    name: pkg: builtins.toJSON (lib.replaceStrings [ "%" ] [ "%%" ] "${pkg}:${cfg.modelsDir}/${name}")
   ) packages;
 
   prefetchScript = ''

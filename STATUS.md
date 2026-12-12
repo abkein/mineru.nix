@@ -58,7 +58,7 @@ MinerU writes its own `config.yaml` and manages model downloads. To reuse an exi
 
 ### NixOS services
 
-Enable the processes you need. This configuration connects the WebUI to the V1 parsing API and the parser to the VLM server.
+The WebUI connects to a separate parsing API. For tiers that need a VLM, the API connects to a separate OpenAI-compatible server. Enable all three locally with the following configuration.
 
 ```nix
 {
@@ -68,20 +68,48 @@ Enable the processes you need. This configuration connects the WebUI to the V1 p
       enable = true;
       tier = "standard";
       port = 8001;
+      concurrency = 2;
+      settings.model.onnx_device = "cpu";
     };
     webui = {
       enable = true;
-      apiUrl = "http://127.0.0.1:8001";
+      maxPages = 50;
+      extraEnvironment.GRADIO_ANALYTICS_ENABLED = "False";
     };
     vlm.enable = true;
-    settings.model.vlm.server_url = "http://127.0.0.1:30000";
   };
 }
 ```
 
-The units are `mineru-api.service`, `mineru-webui.service`, and `mineru-vlm.service`. Each listens on loopback by default, on ports 8000, 7860, and 30000 respectively. The WebUI always connects to its configured API URL, which defaults to `http://127.0.0.1:8000`. It retries if that API is still starting. Each service accepts `host`, `port`, `openFirewall`, `extraArgs`, and `environmentFile`.
+| Unit | Default listener | Backend option | Default backend |
+| --- | --- | --- | --- |
+| `mineru-webui` | `127.0.0.1:7860` | `webui.apiUrl` | `http://127.0.0.1:8000` |
+| `mineru-api` | `127.0.0.1:8000` | `api.vlmServerUrl` | `http://127.0.0.1:30000` |
+| `mineru-vlm` | `127.0.0.1:30000` | `vlm.engine` | `auto` |
 
-`api.tier` defaults to `null`, which omits `--tier` and uses the installed server's default. Explicit values are `auto`, `flash`, `basic`, `standard`, and `advanced`. The CLI and services each have a `package` option. For example, select `services.mineru.package = inputs.mineru.packages.x86_64-linux.mineru-rocm-full;` and `services.mineru.vlm.engine = "vllm";` for the packaged ROCm vLLM engine.
+The URLs follow the backend's `host` and `port`, so the WebUI above uses port 8001. Wildcard binds (`0.0.0.0` and `::`) resolve to loopback for local clients. When the matching local unit is enabled, systemd starts it first. Each service can also run independently. Disabling a backend unit leaves its default URL in place for a separately managed server. To use a remote VLM, set `api.vlmServerUrl = "https://vlm.example.org/v1";` and leave `vlm.enable` off. Flash and Basic parsing do not require a VLM.
+
+Each listener accepts `host`, `port`, `openFirewall`, `extraArgs` and `extraEnvironment`. Replace per-service `environmentFile` with a string attribute set such as `api.extraEnvironment.OMP_NUM_THREADS = "4";`. For a runtime file, use `systemd.services.mineru-api.serviceConfig.EnvironmentFile`. Keep secrets out of `settings`, `extraArgs` and `extraEnvironment`, which are public in the Nix store.
+
+| Service | Additional command options |
+| --- | --- |
+| `api` | `uploadDir`, `tier`, `retentionSeconds`, `concurrency`, `taskTimeout`, `urlTimeout`, `allowHttpSource`, `disableImageAnalysis`, `preloadModels`, `logLevel` |
+| `api` VLM client | `vlmServerUrl`, `vlmModel`, `vlmHttpTimeout`, `vlmMaxConcurrency` |
+| `webui` | `apiUrl`, `outputDir`, `maxPages`, `concurrency`, `enableExample`, `enableApi` |
+| `vlm` | `engine` selects `auto`, `llama-cpp`, `vllm` or `lmdeploy`. Use `extraArgs` for native engine flags. |
+
+`api.tier` defaults to `null`, which omits `--tier`. Explicit values are `auto`, `flash`, `basic`, `standard` and `advanced`. Set `services.mineru.package = inputs.mineru.packages.x86_64-linux.mineru-rocm-full;` and `services.mineru.vlm.engine = "vllm";` for the packaged ROCm vLLM engine.
+
+### Service settings and credentials
+
+Use the field names from `config.yaml` under the appropriate service's `settings`. Unset fields preserve MinerU's file values and defaults.
+
+- All three services accept `log.level`, `update_check.enabled` and `update_check.source`. The API's `logLevel` controls server logs separately.
+- The API and VLM accept `model.source`, `model.small_backend` and `model.onnx_device`. The global `services.mineru.settings` supplies shared defaults for these fields, logging and update checks. Use `modelsDir` for the shared cache.
+- Move `flash`, `render`, `llm_aided` and VLM client settings from global `settings` to `api.settings`. The API's VLM client options are aliases for `api.settings.model.vlm.{server_url,model,http_timeout,max_concurrency}`. Both spellings set the same environment variables. The VLM service selects the engine.
+- Doclib settings belong to `programs.mineru.settings.doclib`. The WebUI uses the external API, so configure parsing limits and model preloading on `api`.
+
+For authentication, give each server and its client the appropriate runtime key file. For example, set both `api.apiKeyFile` and `webui.apiKeyFile` to `"/run/secrets/mineru-api"`. Likewise, pair `vlm.apiKeyFile` with `api.vlmApiKeyFile`. The server-side VLM key requires an explicit `llama-cpp` or `vllm` engine. The packaged API server accepts `MINERU_API_KEY` like the WebUI. The units load keys with systemd credentials and keep them out of command arguments.
 
 ### Prepare models before startup
 
@@ -105,7 +133,7 @@ services.mineru = {
 
 Use a registered repository name (or `{ repo = "…"; }`) for one snapshot. A tier/backend selector prepares the repositories MinerU selects for that combination. Omitting its tier selects `standard`. MinerU 4.4.3 supports `basic` and `standard` as model-download tiers. An explicit `tier = "flash"` in this list is an evaluation error.
 
-With the default `prefetch.models = null`, the unit infers the model set from the enabled services. A Flash or Basic API prepares Basic resources, including small models for scanned input. An Advanced, Standard, auto, or unspecified API ceiling prepares Standard resources. MinerU takes the configured backend and remote VLM URL into account. A standalone VLM service also prepares the repository for its selected engine. An explicit list replaces this inferred selection.
+With the default `prefetch.models = null`, the API prepares the small models for its selected backend. Only an enabled VLM service adds its engine's weights. An explicit list replaces this inferred selection. The prefetcher uses the shared `settings.model.source` and accepts its own `prefetch.extraEnvironment`.
 
 Use `models.environmentFile` for download-specific environment settings such as provider endpoints and proxies. With prefetch enabled, systemd gives this file and the Hugging Face token to the prefetcher and starts inference workers with `MINERU_MODEL_SOURCE=local`. With prefetch disabled, each enabled API or VLM worker receives the configured download settings directly. A configured source of `local` makes preparation verify-only. The Hub reads the token via `HF_TOKEN_PATH`. [Hugging Face Hub environment variables](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hftokenpath)
 
@@ -122,13 +150,13 @@ MinerU's `models verify` reads existing completion metadata. For a raw Nix snaps
 
 ### LLM-aided post-processing
 
-Set the endpoint, model, and features in `settings.llm_aided`. Supply the key as a runtime file containing the raw bearer token.
+Set the endpoint, model, and features in `api.settings.llm_aided`. Supply the key as a runtime file containing the raw bearer token.
 
 ```nix
 services.mineru = {
   api.enable = true;
   api.llmAidedApiKeyFile = "/run/secrets/mineru-postprocessing";
-  settings.llm_aided = {
+  api.settings.llm_aided = {
     base_url = "https://llm.example.org/v1";
     model = "my-model";
     features.title_leveling = true;
@@ -142,7 +170,7 @@ systemd loads the file as a credential for the parsing API. Its launcher supplie
 
 For 4.4.3, `nix flake check --no-build --all-systems` passed. The x86_64-linux base package built and passed its package checks. Module evaluation covered the NixOS and Home Manager CLIs, custom XDG directories, package selection, and all eight combinations of enabled services.
 
-On jeta, runtime checks used the installed CLI wrappers and ran the generated service launchers as transient systemd user units. The CLI parsed HTML, passed its settings to the Doclib worker, and reused its token after a restart. The V1 API served Flash tasks, the WebUI recovered when its API came online, and llama.cpp completed an inference request with local GGUF weights. PDF title leveling authenticated to a local mock LLM with a systemd credential. The generated system units passed `systemd-analyze verify`.
+On jeta, runtime checks used the installed CLI wrappers and ran the generated service launchers as transient systemd user units. The CLI parsed HTML, passed its settings to the Doclib worker, and reused its token after a restart. The V1 API served Flash tasks, the WebUI recovered when its API came online, and llama.cpp completed an inference request with local GGUF weights. PDF title leveling authenticated to a local mock LLM with a systemd credential. A Standard-tier PDF job used the separate authenticated llama.cpp server and the mock LLM. The API rejected an unauthenticated task request. The generated system units passed `systemd-analyze verify`. Run `nix build .#checks.x86_64-linux.services` to check service options, URL selection, credentials and prefetch settings and build the four unit files.
 
 On topc, systemd user-unit tests exercised model preparation with the base, ROCm, and ROCm-full packages. A local Hugging Face test endpoint rejected the first download and the dependent API stayed stopped. A retry fetched the test files with the configured credential, and subsequent starts reused them offline. The base and ROCm VLM services completed inference with real GGUF weights supplied as a Nix derivation. The ROCm-full test started the Flash API without loading a vLLM inference engine.
 

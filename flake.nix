@@ -102,7 +102,16 @@
               default = app;
             };
 
-          checks.mineru = mineru;
+          checks = {
+            inherit mineru;
+          }
+          // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            services = import ./tests/services.nix {
+              inherit pkgs;
+              inherit (nixpkgs) lib;
+              module = inputs.self.nixosModules.default;
+            };
+          };
           devShells.default = pkgs.mkShell {
             packages = [ (pkgs.python3.withPackages (ps: [ ps.mineru ])) ];
           };

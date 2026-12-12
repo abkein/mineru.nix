@@ -14,51 +14,54 @@ let
   # systemd expands specifiers even in Environment= values.
   literal = lib.replaceStrings [ "%" ] [ "%%" ];
 
-  listenOptions = description: port: {
-    enable = lib.mkEnableOption description;
-    host = mkOption {
-      type = types.str;
-      default = "127.0.0.1";
-      description = "Address on which to listen.";
-    };
-    port = mkOption {
-      type = types.port;
-      default = port;
-      description = "TCP port on which to listen.";
-    };
-    openFirewall = lib.mkEnableOption "opening the listening port in the firewall";
-    extraArgs = mkOption {
-      type = types.listOf types.str;
-      default = [ ];
-      description = "Additional command-line arguments, one list element per argument.";
-    };
-    environmentFile = mkOption {
-      type = types.nullOr types.externalPath;
-      default = null;
-      description = "Optional runtime environment file for this systemd unit.";
-    };
-  };
+  localUrl =
+    service:
+    let
+      host =
+        if service.host == "0.0.0.0" then
+          "127.0.0.1"
+        else if service.host == "::" then
+          "::1"
+        else
+          service.host;
+      authority = if lib.hasInfix ":" host then "[${host}]" else host;
+    in
+    "http://${authority}:${toString service.port}";
+  serviceOptions = import ./service-options.nix { inherit lib cfg localUrl; };
+  flags = lib.cli.toCommandLineGNU { };
   commands = {
     api = [
       "api-server"
-      "--host"
-      cfg.api.host
-      "--port"
-      (toString cfg.api.port)
     ]
-    ++ lib.optionals (cfg.api.tier != null) [
-      "--tier"
-      cfg.api.tier
-    ];
+    ++ flags {
+      inherit (cfg.api)
+        host
+        port
+        tier
+        concurrency
+        ;
+      upload-dir = cfg.api.uploadDir;
+      retention-seconds = cfg.api.retentionSeconds;
+      task-timeout = cfg.api.taskTimeout;
+      url-timeout = cfg.api.urlTimeout;
+      allow-http-source = cfg.api.allowHttpSource;
+      disable-image-analysis = cfg.api.disableImageAnalysis;
+      preload-models = cfg.api.preloadModels;
+      log-level = cfg.api.logLevel;
+    };
     webui = [
       "webui"
-      "--server-name"
-      cfg.webui.host
-      "--server-port"
-      (toString cfg.webui.port)
-      "--api-url"
-      cfg.webui.apiUrl
-    ];
+    ]
+    ++ flags {
+      server-name = cfg.webui.host;
+      server-port = cfg.webui.port;
+      api-url = cfg.webui.apiUrl;
+      output-dir = cfg.webui.outputDir;
+      max-pages = cfg.webui.maxPages;
+      inherit (cfg.webui) concurrency;
+      no-enable-example = !cfg.webui.enableExample;
+      no-enable-api = !cfg.webui.enableApi;
+    };
     vlm =
       let
         lmdeploy = cfg.vlm.engine == "lmdeploy";
@@ -92,17 +95,72 @@ let
   downloadFiles = lib.optional (cfg.models.environmentFile != null) (
     literal cfg.models.environmentFile
   );
-  modelSettings = cfg.settings.model or { };
-  prefetchSettings.model = modelSettings // {
-    # Selection needs the remote VLM address, but never its inference credential.
-    vlm = lib.filterAttrs (
-      name: _:
-      builtins.elem name [
-        "engine"
-        "server_url"
-      ]
-    ) (modelSettings.vlm or { });
+  # Unset fields must not mask config.yaml or trigger automatic device selection.
+  environment =
+    settings: common.environment (lib.filterAttrsRecursive (_: value: value != null) settings);
+  sharedEnvironment = environment { inherit (cfg.settings) log update_check; };
+  modelEnvironment = environment {
+    model = {
+      inherit (cfg.settings.model) source small_backend onnx_device;
+      base_dir = cfg.modelsDir;
+    };
   };
+  serviceEnvironment =
+    name:
+    sharedEnvironment
+    // lib.optionalAttrs (name != "webui") modelEnvironment
+    // environment cfg.${name}.settings
+    // cfg.${name}.extraEnvironment
+    // {
+      MINERU_HOME = cfg.homeDir;
+    };
+  apiEnvironment = serviceEnvironment "api";
+  # Only the parser's backend and endpoint affect the inferred API repositories.
+  prefetchEnvironment =
+    modelEnvironment
+    // lib.optionalAttrs cfg.api.enable (
+      lib.filterAttrs (
+        key: _:
+        builtins.elem key [
+          "MINERU_MODEL_SMALL_BACKEND"
+          "MINERU_MODEL_ONNX_DEVICE"
+          "MINERU_MODEL_VLM_SERVER_URL"
+        ]
+      ) apiEnvironment
+    );
+  upstreams = {
+    api = lib.optional (
+      cfg.vlm.enable && apiEnvironment.MINERU_MODEL_VLM_SERVER_URL == localUrl cfg.vlm
+    ) "mineru-vlm.service";
+    webui = lib.optional (cfg.api.enable && cfg.webui.apiUrl == localUrl cfg.api) "mineru-api.service";
+    vlm = [ ];
+  };
+
+  credentials = {
+    api = {
+      MINERU_API_KEY = cfg.api.apiKeyFile;
+      MINERU_MODEL_VLM_API_KEY = cfg.api.vlmApiKeyFile;
+      MINERU_LLM_AIDED_API_KEY = cfg.api.llmAidedApiKeyFile;
+    };
+    webui.MINERU_API_KEY = cfg.webui.apiKeyFile;
+    vlm =
+      if cfg.vlm.engine == "llama-cpp" then
+        { LLAMA_API_KEY = cfg.vlm.apiKeyFile; }
+      else if cfg.vlm.engine == "vllm" then
+        { VLLM_API_KEY = cfg.vlm.apiKeyFile; }
+      else
+        lib.throwIf (
+          cfg.vlm.apiKeyFile != null
+        ) "services.mineru.vlm.apiKeyFile requires engine = llama-cpp or vllm." { };
+  };
+  exportCredential = key: _: ''
+    value=$(<"$CREDENTIALS_DIRECTORY/${key}")
+    if [[ ! "$value" =~ [^[:space:]] ]]; then
+      echo "Empty MinerU credential: ${key}" >&2
+      exit 1
+    fi
+    export ${key}="$value"
+  '';
   mkService =
     name:
     let
@@ -110,35 +168,26 @@ let
       modelWorker = name != "webui";
       offline = modelWorker && cfg.prefetch.enable;
       downloads = modelWorker && !cfg.prefetch.enable;
-      credential = name == "api" && cfg.api.llmAidedApiKeyFile != null;
-      settings = if name == "api" then cfg.settings else removeAttrs cfg.settings [ "llm_aided" ];
-      environment = common.environment settings // {
-        MINERU_HOME = cfg.homeDir;
-      };
+      secrets = lib.filterAttrs (_: path: path != null) credentials.${name};
+      env = serviceEnvironment name;
       args = [ (lib.getExe' cfg.package "mineru-kit") ] ++ commands.${name} ++ service.extraArgs;
     in
     lib.nameValuePair "mineru-${name}" {
       description = "MinerU ${name} service";
       wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ] ++ lib.optional offline "mineru-prefetch.service";
+      wants = upstreams.${name};
+      after = [ "network.target" ] ++ upstreams.${name} ++ lib.optional offline "mineru-prefetch.service";
       requires = lib.optional offline "mineru-prefetch.service";
       environment =
-        lib.throwIf (environment ? MINERU_LLM_AIDED_API_KEY)
-          "Use services.mineru.api.llmAidedApiKeyFile for the LLM post-processing key."
+        lib.throwIf (lib.intersectAttrs credentials.${name} env != { })
+          "Use MinerU's runtime key file options instead of putting API keys in the Nix store."
           (
-            lib.mapAttrs (_: literal) environment
+            lib.mapAttrs (_: literal) env
             // lib.optionalAttrs downloads downloadEnvironment
             // lib.optionalAttrs offline { MINERU_MODEL_SOURCE = "local"; }
           );
       script =
-        lib.optionalString credential ''
-          MINERU_LLM_AIDED_API_KEY=$(<"$CREDENTIALS_DIRECTORY/llm-api-key")
-          if [[ -z "$MINERU_LLM_AIDED_API_KEY" ]]; then
-            echo "The MinerU LLM post-processing credential is empty" >&2
-            exit 1
-          fi
-          export MINERU_LLM_AIDED_API_KEY
-        ''
+        lib.concatStrings (lib.mapAttrsToList exportCredential secrets)
         + lib.optionalString offline ''
           # EnvironmentFile has higher systemd precedence than Environment.
           export MINERU_MODEL_SOURCE=local
@@ -150,83 +199,58 @@ let
         BindReadOnlyPaths = lib.optionals modelWorker models.binds;
         Restart = "on-failure";
         RestartSec = "10s";
-        EnvironmentFile =
-          lib.optionals downloads downloadFiles
-          ++ lib.optional (service.environmentFile != null) (literal service.environmentFile);
+        EnvironmentFile = lib.optionals downloads downloadFiles;
         LoadCredential =
           lib.optionals downloads downloadCredential
-          ++ lib.optional credential "llm-api-key:${literal cfg.api.llmAidedApiKeyFile}";
+          ++ lib.mapAttrsToList (key: path: "${key}:${literal path}") secrets;
       };
     };
 in
 {
-  options.services.mineru =
-    common.options
-    // models.options
-    // {
-      user = mkOption {
-        type = types.str;
-        default = "mineru";
-        description = "Service user.";
-      };
-      group = mkOption {
-        type = types.str;
-        default = "mineru";
-        description = "Service group.";
-      };
-      homeDir = mkOption {
-        type = types.externalPath;
-        default = "/var/lib/mineru";
-        description = "Writable MinerU home and working directory for the services.";
-      };
-      modelsDir = mkOption {
-        type = types.externalPath;
-        default = "/var/cache/mineru";
-        description = "Writable cache for models managed by MinerU.";
-      };
-      api = listenOptions "the MinerU V1 parsing API" 8000 // {
-        tier = mkOption {
-          type = types.nullOr (
-            types.enum [
-              "auto"
-              "flash"
-              "basic"
-              "standard"
-              "advanced"
-            ]
-          );
-          default = null;
-          description = "Maximum PDF/image parsing tier advertised by the API. Null omits --tier.";
-        };
-        llmAidedApiKeyFile = mkOption {
-          type = types.nullOr types.externalPath;
-          default = null;
-          description = "Runtime file containing the API key for LLM-aided post-processing.";
-        };
-      };
-      webui = listenOptions "the MinerU Gradio WebUI" 7860 // {
-        apiUrl = mkOption {
-          type = types.nonEmptyStr;
-          default = "http://127.0.0.1:8000";
-          description = "URL of the running MinerU V1 parsing API used by this WebUI.";
-        };
-      };
-      vlm = listenOptions "the MinerU OpenAI-compatible VLM server" 30000 // {
-        engine = mkOption {
-          type = types.enum [
-            "auto"
-            "llama-cpp"
-            "vllm"
-            "lmdeploy"
-          ];
-          default = "auto";
-          description = "VLM serving engine. Choose an engine available in the selected package.";
-        };
-      };
+  imports =
+    let
+      path = name: lib.splitString "." "services.mineru.${name}";
+      moved = name: lib.mkRenamedOptionModule (path "settings.${name}") (path "api.settings.${name}");
+      vlmAlias =
+        name: field: lib.mkAliasOptionModule (path "api.${name}") (path "api.settings.model.vlm.${field}");
+    in
+    [
+      (lib.mkRenamedOptionModule (path "settings.model.base_dir") (path "modelsDir"))
+      (moved "model.vlm")
+      (moved "flash")
+      (moved "llm_aided")
+      (moved "render")
+      (vlmAlias "vlmServerUrl" "server_url")
+      (vlmAlias "vlmModel" "model")
+      (vlmAlias "vlmHttpTimeout" "http_timeout")
+      (vlmAlias "vlmMaxConcurrency" "max_concurrency")
+    ];
+
+  options.services.mineru = lib.recursiveUpdate serviceOptions models.options // {
+    inherit (common.options) package;
+    user = mkOption {
+      type = types.str;
+      default = "mineru";
+      description = "Service user.";
     };
+    group = mkOption {
+      type = types.str;
+      default = "mineru";
+      description = "Service group.";
+    };
+    homeDir = mkOption {
+      type = types.externalPath;
+      default = "/var/lib/mineru";
+      description = "Writable MinerU home and working directory for the services.";
+    };
+    modelsDir = mkOption {
+      type = types.externalPath;
+      default = "/var/cache/mineru";
+      description = "Writable cache for models managed by MinerU.";
+    };
+  };
 
   config = lib.mkIf (enabled != [ ] || cfg.prefetch.enable) {
-    services.mineru.settings.model.base_dir = lib.mkDefault cfg.modelsDir;
     users.groups.${cfg.group} = { };
     users.users.${cfg.user} = {
       isSystemUser = true;
@@ -259,7 +283,8 @@ in
           after = [ "network-online.target" ];
           environment =
             lib.mapAttrs (_: literal) (
-              common.environment prefetchSettings
+              prefetchEnvironment
+              // cfg.prefetch.extraEnvironment
               // {
                 MINERU_HOME = cfg.homeDir;
               }
